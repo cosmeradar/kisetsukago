@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C46GBVZFLL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-C46GBVZFLL');
+</script>
+<script src="/assets/track.js" defer></script>
+<title>電気の卸値（JEPXスポット価格）エリア別・今日と明日｜その日の気温と並べて毎日更新｜季節かご</title>
+<meta name="description" content="日本卸電力取引所（JEPX）のスポット市場で決まった、9つのエリアの電気の卸値（1kWhあたり）を、今日と明日の30分ごとの値から平均・最高・最低にまとめ、各エリアの代表都市のその日の気温と並べています。">
+<link rel="canonical" href="https://kisetsukago.com/oroshine/">
+<style>
+  :root{
+    --paper:#FBFAF6; --ink:#1C2A33; --ink-soft:#5A6670;
+    --ai:#2F4E7C; --koke:#6B7F5B; --hi:#B4472B; --cold:#3C6E8F; --rule:#E2DFD5;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;
+    --gothic:"Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:var(--gothic);font-size:16px;line-height:1.9}
+  a{color:var(--ai);text-underline-offset:.2em}
+  a:focus-visible{outline:2px solid var(--ai);outline-offset:3px}
+  h2{font-size:.75rem;letter-spacing:.2em;color:var(--ink-soft);font-weight:600;
+     margin:0 0 1rem;padding-top:2.25rem;border-top:1px solid var(--rule)}
+  .note{font-size:.875rem;color:var(--ink-soft)}
+  ul.links{list-style:none;margin:0;padding:0;font-size:.9375rem}
+  ul.links li{margin-bottom:.35rem}
+  footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--rule);
+         font-size:.8125rem;color:var(--ink-soft)}
+  .mapwrap{overflow-x:auto;margin:0 0 .85rem;padding-bottom:.2rem}
+  .tablewrap{overflow-x:auto;margin:0 0 1rem}
+  .tablewrap table.cols{margin-bottom:.4rem}
+  .tablewrap table.cols th[scope=row]{white-space:nowrap}
+  svg.jmap{display:block;width:100%;height:auto}
+  svg.jmap:not(.mini){min-width:30rem}
+  svg.jmap text{text-anchor:middle;font-family:var(--gothic);fill:var(--ink)}
+  svg.jmap .mn{font-size:11px}
+  svg.jmap .mv{font-size:13px;font-variant-numeric:tabular-nums}
+  svg.jmap a{cursor:pointer}
+  svg.jmap a:hover rect{stroke:var(--ink);stroke-width:1.5}
+  .mapkey{display:flex;align-items:center;gap:.5rem;margin:0 0 .85rem;
+          font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  svg.jkey{height:10px;width:11rem;flex:0 0 auto}
+
+  .wrap{max-width:44rem;margin:0 auto;padding:3rem 1.5rem}
+  .home{font-size:.8125rem;color:var(--ink-soft);margin:0 0 2rem}
+  h1{font-family:var(--mincho);font-size:2rem;font-weight:400;
+     letter-spacing:.1em;margin:0 0 .4rem}
+  .stamp{font-size:.75rem;letter-spacing:.16em;color:var(--ink-soft);margin:0 0 2.5rem}
+  .lede{font-family:var(--mincho);font-size:1.0625rem;margin:0 0 2.5rem}
+  table{width:100%;border-collapse:collapse;font-size:.9375rem}
+  th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--rule);
+        vertical-align:baseline}
+  th[scope=row]{font-weight:400;width:38%}
+  td.t{width:34%;font-variant-numeric:tabular-nums}
+  td.s{color:var(--ink-soft);font-size:.875rem}
+  tbody tr:target{background:#F1ECE0}
+  .tag{font-size:.75rem;letter-spacing:.06em;margin-left:.3rem}
+  .tag.hot{color:var(--hi)}
+  .tag.cold{color:var(--cold)}
+  table.cols th[scope=row]{width:auto}
+  table.cols th[scope=col]{font-size:.8125rem;font-weight:600;white-space:nowrap}
+  table.cols td{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.cols caption{caption-side:top;text-align:left;font-size:.8125rem;
+                     color:var(--ink-soft);padding:0 0 .5rem}
+  svg.chart{display:block;width:100%;height:auto;min-width:30rem}
+  svg.chart .grid{stroke:var(--rule);stroke-width:1}
+  svg.chart .ax{font-size:11px;fill:var(--ink-soft);font-family:var(--gothic)}
+  svg.chart .line{fill:none;stroke:var(--hi);stroke-width:2}
+  .sub{display:block;font-size:.75rem;color:var(--ink-soft);line-height:1.5}
+  h3.kw{font-size:.875rem;font-weight:600;margin:0 0 .75rem}
+  h3.kw::before{content:"／ ";color:var(--koke)}
+  ul.grid{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1.5rem 1rem;
+          grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
+  .card a{display:block;text-decoration:none;color:var(--ink)}
+  .card img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+            background:#fff;border:1px solid var(--rule)}
+  .pname{display:-webkit-box;font-size:.8125rem;line-height:1.6;margin-top:.5rem;
+         -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .price{display:block;font-size:.875rem;margin-top:.25rem}
+  .rev,.shop{display:block;font-size:.75rem;color:var(--ink-soft)}
+  @media (max-width:30rem){.wrap{padding:2.25rem 1rem} h1{font-size:1.625rem}
+    table.cols{font-size:.875rem} table.cols th,table.cols td{padding:.4rem .3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="home"><a href="/">季節かご</a></p>
+
+  <h1>電気の卸値（エリア別・今日と明日）</h1>
+  <p class="stamp">日本卸電力取引所（JEPX）スポット市場／11月29日分・11月30日分／気温は気象庁の観測（2026-11-29 19:00まで）</p>
+
+  <p class="lede">日本卸電力取引所（JEPX）のスポット市場で決まった電気の卸値を、9つのエリアごとにまとめています。11月29日の1日の平均は、全国の基準になるシステムプライスが1kWhあたり23.47円、エリア別では東北エリアが最も安く16.37円、中部エリアが最も高く25.76円でした。システムプライスは1週間前の同じ曜日より4.49円安くなっています。翌日11月30日分のシステムプライスの平均は28.95円です。卸値は電力会社などが電気を仕入れる市場の値段で、家庭向けの電気料金とは別のものです。日々の卸値がそのまま家庭の料金になるわけではありません。</p>
+
+  <h2>今日（11月29日）の卸値とその日の気温</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption>11月29日に受け渡す電気の、30分ごとの値段の平均・最高・最低（1kWhあたり・最高と最低は時間帯つき）。1週間前との差は、同じ曜日の平均との差です。気温は各エリアの代表都市の11月29日の最高・最低気温（0時から観測した時刻まで）</caption>
+    <thead><tr><th scope="col">エリア</th><th scope="col">平均</th><th scope="col">最高</th><th scope="col">最低</th><th scope="col">1週間前との差</th><th scope="col">最高／最低気温</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">システムプライス（全国）</th><td>23.47円</td><td>36.31円<span class="sub">17:00〜17:30</span></td><td>8.00円<span class="sub">12:30〜13:00</span></td><td>-4.49円</td><td>—</td></tr><tr><th scope="row">北海道エリア<span class="sub">札幌市</span></th><td>18.50円</td><td>25.77円<span class="sub">21:00〜21:30</span></td><td>9.88円<span class="sub">9:00〜9:30</span></td><td>-8.71円</td><td>4.6℃ / -1.3℃</td></tr><tr><th scope="row">東北エリア<span class="sub">仙台市</span></th><td>16.37円</td><td>25.77円<span class="sub">21:00〜21:30</span></td><td>3.85円<span class="sub">13:00〜13:30</span></td><td>-9.99円</td><td>9.3℃ / 4.0℃</td></tr><tr><th scope="row">東京エリア<span class="sub">東京都区部</span></th><td>25.02円</td><td>36.94円<span class="sub">17:00〜17:30</span></td><td>10.90円<span class="sub">10:30〜11:00</span></td><td>-3.59円</td><td>14.7℃ / 9.0℃</td></tr><tr><th scope="row">中部エリア<span class="sub">名古屋市</span></th><td>25.76円</td><td>36.94円<span class="sub">17:00〜17:30</span></td><td>10.90円<span class="sub">12:30〜13:00</span></td><td>-3.55円</td><td>12.5℃ / 6.7℃</td></tr><tr><th scope="row">北陸エリア<span class="sub">富山市</span></th><td>24.86円</td><td>36.68円<span class="sub">17:00〜17:30</span></td><td>10.90円<span class="sub">12:30〜13:00</span></td><td>-3.49円</td><td>8.0℃ / 4.5℃</td></tr><tr><th scope="row">関西エリア<span class="sub">大阪市</span></th><td>24.86円</td><td>36.68円<span class="sub">17:00〜17:30</span></td><td>10.90円<span class="sub">12:30〜13:00</span></td><td>-2.94円</td><td>12.0℃ / 8.7℃</td></tr><tr><th scope="row">中国エリア<span class="sub">広島市</span></th><td>23.44円</td><td>36.68円<span class="sub">17:00〜17:30</span></td><td>6.00円<span class="sub">10:30〜11:00</span></td><td>-3.06円</td><td>13.2℃ / 5.6℃</td></tr><tr><th scope="row">四国エリア<span class="sub">高松市</span></th><td>20.66円</td><td>36.68円<span class="sub">17:00〜17:30</span></td><td>0.01円<span class="sub">9:30〜10:00</span></td><td>-4.16円</td><td>12.9℃ / 8.4℃</td></tr><tr><th scope="row">九州エリア<span class="sub">福岡市</span></th><td>21.78円</td><td>36.68円<span class="sub">17:00〜17:30</span></td><td>0.01円<span class="sub">11:00〜11:30</span></td><td>-4.72円</td><td>13.3℃ / 9.1℃</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">代表都市は、各エリアの電力会社の本店がある都市の県庁所在地（気象台）です。エリアの範囲は都道府県の境と一致しないところがあります（例：東北エリアには新潟県が入ります）。沖縄はスポット市場の対象外です。</p>
+
+  <h2>明日（11月30日）の卸値</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption>11月30日に受け渡す電気の、30分ごとの値段の平均・最高・最低（1kWhあたり）。前日差は11月29日の平均との差です</caption>
+    <thead><tr><th scope="col">エリア</th><th scope="col">平均</th><th scope="col">最高</th><th scope="col">最低</th><th scope="col">前日差</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">システムプライス（全国）</th><td>28.95円</td><td>40.69円<span class="sub">7:00〜7:30</span></td><td>10.05円<span class="sub">12:30〜13:00</span></td><td>+5.48円</td></tr><tr><th scope="row">北海道エリア</th><td>25.53円</td><td>39.00円<span class="sub">7:30〜8:00</span></td><td>10.87円<span class="sub">10:00〜10:30</span></td><td>+7.03円</td></tr><tr><th scope="row">東北エリア</th><td>25.34円</td><td>39.68円<span class="sub">6:30〜7:00</span></td><td>8.41円<span class="sub">12:30〜13:00</span></td><td>+8.97円</td></tr><tr><th scope="row">東京エリア</th><td>29.86円</td><td>39.68円<span class="sub">6:30〜7:00</span></td><td>11.10円<span class="sub">12:30〜13:00</span></td><td>+4.84円</td></tr><tr><th scope="row">中部エリア</th><td>31.71円</td><td>45.80円<span class="sub">7:00〜7:30</span></td><td>23.83円<span class="sub">12:00〜12:30</span></td><td>+5.95円</td></tr><tr><th scope="row">北陸エリア</th><td>31.71円</td><td>45.80円<span class="sub">7:00〜7:30</span></td><td>23.83円<span class="sub">12:00〜12:30</span></td><td>+6.85円</td></tr><tr><th scope="row">関西エリア</th><td>31.71円</td><td>45.80円<span class="sub">7:00〜7:30</span></td><td>23.83円<span class="sub">12:00〜12:30</span></td><td>+6.85円</td></tr><tr><th scope="row">中国エリア</th><td>27.79円</td><td>45.80円<span class="sub">7:00〜7:30</span></td><td>5.01円<span class="sub">12:30〜13:00</span></td><td>+4.35円</td></tr><tr><th scope="row">四国エリア</th><td>27.79円</td><td>45.80円<span class="sub">7:00〜7:30</span></td><td>5.01円<span class="sub">12:30〜13:00</span></td><td>+7.13円</td></tr><tr><th scope="row">九州エリア</th><td>27.79円</td><td>45.80円<span class="sub">7:00〜7:30</span></td><td>5.01円<span class="sub">12:30〜13:00</span></td><td>+6.01円</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>システムプライスの推移（1日の平均・直近120日）</h2>
+  <div class="mapwrap"><svg class="chart" viewBox="0 0 640 240" role="img" aria-label="システムプライスの1日の平均の推移（2026年8月2日〜2026年11月29日）。最も安い日は11.37円、最も高い日は37.50円"><title>システムプライスの1日の平均の推移（2026年8月2日〜2026年11月29日）。最も安い日は11.37円、最も高い日は37.50円</title><line x1="52" y1="210.0" x2="628" y2="210.0" class="grid"/><text x="46" y="214.0" class="ax" text-anchor="end">10</text><line x1="52" y1="177.3" x2="628" y2="177.3" class="grid"/><text x="46" y="181.3" class="ax" text-anchor="end">15</text><line x1="52" y1="144.7" x2="628" y2="144.7" class="grid"/><text x="46" y="148.7" class="ax" text-anchor="end">20</text><line x1="52" y1="112.0" x2="628" y2="112.0" class="grid"/><text x="46" y="116.0" class="ax" text-anchor="end">25</text><line x1="52" y1="79.3" x2="628" y2="79.3" class="grid"/><text x="46" y="83.3" class="ax" text-anchor="end">30</text><line x1="52" y1="46.7" x2="628" y2="46.7" class="grid"/><text x="46" y="50.7" class="ax" text-anchor="end">35</text><line x1="52" y1="14.0" x2="628" y2="14.0" class="grid"/><text x="46" y="18.0" class="ax" text-anchor="end">40</text><text x="197.2" y="230" class="ax" text-anchor="middle">9月</text><text x="342.4" y="230" class="ax" text-anchor="middle">10月</text><text x="492.5" y="230" class="ax" text-anchor="middle">11月</text><polyline points="52.0,161.5 56.8,146.1 61.7,148.7 66.5,146.1 71.4,122.2 76.2,124.5 81.0,150.8 85.9,164.7 90.7,171.6 95.6,201.0 100.4,191.6 105.2,191.2 110.1,194.0 114.9,193.1 119.8,192.0 124.6,147.1 129.4,138.7 134.3,134.1 139.1,130.2 144.0,122.2 148.8,150.2 153.6,166.9 158.5,129.6 163.3,110.8 168.2,107.2 173.0,110.6 177.8,116.8 182.7,149.4 187.5,166.4 192.4,130.9 197.2,111.5 202.1,111.0 206.9,103.0 211.7,135.8 216.6,180.7 221.4,188.8 226.3,137.9 231.1,117.7 235.9,134.1 240.8,168.6 245.6,160.3 250.5,193.9 255.3,182.0 260.1,143.6 265.0,128.3 269.8,140.0 274.7,163.8 279.5,163.1 284.3,165.3 289.2,173.5 294.0,158.3 298.9,168.7 303.7,157.9 308.5,131.0 313.4,150.5 318.2,163.4 323.1,169.4 327.9,121.0 332.7,131.0 337.6,158.6 342.4,156.4 347.3,164.1 352.1,194.3 356.9,193.9 361.8,121.6 366.6,133.8 371.5,152.5 376.3,156.8 381.1,145.5 386.0,159.4 390.8,169.4 395.7,140.9 400.5,114.2 405.3,117.0 410.2,135.7 415.0,134.1 419.9,160.7 424.7,163.9 429.5,80.0 434.4,71.8 439.2,72.0 444.1,128.9 448.9,109.8 453.7,97.5 458.6,101.7 463.4,59.9 468.3,94.2 473.1,122.3 477.9,100.8 482.8,68.1 487.6,155.3 492.5,163.0 497.3,78.7 502.2,135.7 507.0,101.5 511.8,74.0 516.7,136.2 521.5,146.2 526.4,154.8 531.2,50.3 536.0,73.9 540.9,76.5 545.7,80.5 550.6,92.9 555.4,106.1 560.2,93.6 565.1,93.4 569.9,44.2 574.8,68.0 579.6,66.1 584.4,51.6 589.3,77.3 594.1,92.7 599.0,65.7 603.8,30.3 608.6,38.8 613.5,38.9 618.3,56.0 623.2,104.7 628.0,122.0" class="line"/></svg></div>
+  <p class="note">システムプライスは、エリアの区切りを考えずに全国で取引した場合の値段です。値段は30分ごとに決まり、ここではその日の48コマの単純な平均にしています（当サイトの計算）。</p>
+
+  <h2>この値段について</h2>
+  <p class="note">スポット市場は、電力会社などが翌日の30分ごとの電気を売り買いする市場で、前日の午前に翌日分の値段が決まります。ここに載せているのは市場の値段で、家庭向けの電気料金とは別のものです。出所：日本卸電力取引所「<a href="https://www.jepx.jp/electricpower/market-data/spot/" rel="noopener">スポット市場 取引結果</a>」のデータを加工して作成。気温は気象庁「最新の気象データ」。</p>
+
+  <h2>関連するページ</h2>
+  <ul class="links">
+    <li><a href="/denkidai/">電気代（1か月・402kWhの場合）</a>（家庭の電気代の県庁所在市別の金額・毎月）</li>
+    <li><a href="/kion/">都道府県別の気温</a>（47都道府県のその日の最高・最低気温）</li>
+  </ul>
+
+  <h2>電気の使い方を見直すときに選ばれているもの</h2>
+  <h3 class="kw">ワットチェッカー</h3><ul class="grid"><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pmmbn.wqniy5f7.g00pmmbn.wqnizbca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsanwadirect%2F500-usb094%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fsanwadirect%2Fi%2F10106003%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/sanwadirect/cabinet/event/1119_bfd/main/500-usb094.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">USB-C ワットチェッカー 電力表示機能 ワット数表示 USB Type-C 40Gbps PD 240W 映像出力 8K 60Hz Type-C 変換アダプタ 出力スクリーン表示 クリアカラー スケルトンデザイン</span></a><span class="price">1,060円</span><span class="rev">レビュー8件</span><span class="shop">サンワダイレクト楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pmmbn.wqniy5f7.g00pmmbn.wqnizbca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsanwadirect%2F500-usb099%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fsanwadirect%2Fi%2F10107436%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/sanwadirect/cabinet/5/500-usb099.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">【楽天1位受賞】USB-C 変換アダプタ L字 電力表示機能 USB ワットチェッカー 40Gbps PD 140W 映像出力 8K 60Hz L型 方向変換 Type-C クリアカラー スケルトンデザイン ワット表示</span></a><span class="price">1,060円</span><span class="rev">レビュー6件</span><span class="shop">サンワダイレクト楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pw4yn.wqniyec1.g00pw4yn.wqnize3b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fesupply%2Fez7-tap071%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fesupply%2Fi%2F10095854%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/esupply/cabinet/product_e_48/ez7-tap071_1.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">電源タップ ワットメーター付 ワットモニター ワットチェッカー 消費電力計 節電 個別スイッチ 雷ガード 2P 6個口 1.5m EZ7-TAP071</span></a><span class="price">5,280円</span><span class="rev">レビュー3件</span><span class="shop">イーサプライ 楽天市場店</span></li></ul><h3 class="kw">スマートプラグ</h3><ul class="grid"><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00u5btn.wqniyeeb.g00u5btn.wqniz13b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fedisonsmart%2Fesdopf7501jp2%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fedisonsmart%2Fi%2F10000147%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/edisonsmart/cabinet/item03/esdopf7501jp2_r1wh.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">【2個セット】 スマートプラグ エジソンスマート スマート Wi-Fi プラグ スマートコンセント タイマー機能付き 日本仕様 電源プラグ 音声操作 アプリ スマホ ハブ不要 Amazon Alexa アマゾン アレクサ Google Home 遠隔操作 自動 白 黒 電源タップ タコ足 小型 小さい</span></a><span class="price">4,950円</span><span class="rev">レビュー19件</span><span class="shop">エジソンスマート楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pueen.wqniyd2f.g00pueen.wqnizce5/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmatsucame%2Fmak0624%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fmatsucame%2Fi%2F10032719%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/matsucame/cabinet/wat-11/wat4484-00.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">ブラウン メンズ シェーバー 電源ケーブル BRAUN 電動シェーバー スマートプラグストレート 81719643 シェーバー用 電源コード 電源プラグ 電動歯ブラシ オーラルB 電源アダプター ブラウン 電動歯ブラシ 電気シェーバー ケーブル 旅行用 ACコード 電動ハブラシ ACケーブル</span></a><span class="price">4,714円</span><span class="rev">レビュー5件</span><span class="shop">マツカメショッピング 扇風機</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00r8mvn.wqniy2c4.g00r8mvn.wqnizc3b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fr-kojima%2F4897098681671%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fr-kojima%2Fi%2F10889700%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/r-kojima/cabinet/n0000000117/4897098681671_1.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">TPLINK　Wi−Fi　スマートプラグ　Bluetooth設定　遠隔操作　Echo　シリーズ　tapo P105</span></a><span class="price">1,710円</span><span class="rev">レビュー2件</span><span class="shop">コジマ楽天市場店</span></li></ul><h3 class="kw">ポータブル電源</h3><ul class="grid"><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00tzcjn.wqniy1e1.g00tzcjn.wqnizf5e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fecoflow%2Fdelta-3-160%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fecoflow%2Fi%2F10000264%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/ecoflow/cabinet/14214245/14214247/d3c160.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">【クーポン利用で77,900円 11/28~】EcoFlow ポータブル電源 ソーラーパネル セット DELTA 3 Classic 1024Wh 160W 軽量両面ソーラーパネル 大容量 家庭用 蓄電池 発電機 ポータブルバッテリー 節電対策 キャンプ 停電 防災グッズ 台風対策 停電対策</span></a><span class="price">160,300円</span><span class="rev">レビュー952件</span><span class="shop">EcoFlow公式楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00rr09n.wqniy9b1.g00rr09n.wqniza1c/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fanker%2Fb1761-1%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fanker%2Fi%2F10001745%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/anker/cabinet/tmb/b/b17635z5_normal.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">Anker Solix C1000 Gen 2 Portable Power Station ダークグレー with Anker Solix PS100 Dual Portable Solar Panel 世界 最小 クラスポータブル電源1024Wh 最速 急速充電54分 大容量 高出力 長寿命10年 キャンプ</span></a><span class="price">159,900円</span><span class="rev">レビュー871件</span><span class="shop">アンカー・ダイレクト楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00s4jfn.wqniy9ec.g00s4jfn.wqniz697/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fc-c-s%2Fcitasr-01-1%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fc-c-s%2Fi%2F10000140%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_gold/c-c-s/citasr01_top_6.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">ポータブル電源 ソーラー ソーラーパネル ソーラーチャージャー 折りたたみ式 LACITA 81W ソーラー充電器 ソーラー発電機 エナーボックス 防災グッズ　非常用　車中泊　アウトドア　キャンプに大活躍</span></a><span class="price">25,800円</span><span class="rev">レビュー809件</span><span class="shop">LACITA JAPAN 楽天市場店</span></li></ul>
+  <p class="note">楽天市場でレビュー件数の多い商品の中から選んで表示しています。商品名は各店舗が登録したものをそのままにしています。価格・在庫は変動するため、最新の情報は各商品ページでご確認ください。</p>
+
+  <h2>ほかのページ</h2>
+  <ul class="links"><li><a href="/kion/">都道府県別の気温</a></li><li><a href="/uryo/">都道府県別の雨量</a></li><li><a href="/fusoku/">都道府県別の風速</a></li><li><a href="/shitsudo/">都道府県別の湿度</a></li><li><a href="/danbou/">暖房はいつから？いつまで？</a></li><li><a href="/koromogae/">衣替えの時期はいつ？</a></li><li><a href="/touyu/">灯油の値段（18リットル）</a></li><li><a href="/denkidai/">電気代（1か月・402kWhの場合）</a></li><li><a href="/yomimono/touyu-yasui-jiki/">灯油は何月が安い？</a></li><li><a href="/yomimono/samui-ken-ranking/">日本で一番寒い県は？寒い県ランキング</a></li></ul>
+
+  <h2>このページの位置づけ</h2>
+  <p class="note">当サイトは商品を紹介することを目的としています。気象情報や防災情報を提供するものではなく、健康や安全に関する判断の根拠として使えるものではありません。気象に関する情報や警戒の呼びかけは、下記の公式発表をご確認ください。</p>
+
+  <h2>公式情報</h2>
+  <ul class="links">
+    <li><a href="https://www.jma.go.jp/jma/index.html" rel="noopener">気象庁</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/warning/" rel="noopener">気象庁 警報・注意報</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/map.html" rel="noopener">気象庁 天気予報</a></li>
+    <li><a href="https://www.wbgt.env.go.jp/" rel="noopener">環境省 熱中症予防情報サイト</a></li>
+    <li><a href="https://www.bousai.go.jp/" rel="noopener">内閣府 防災情報のページ</a></li>
+  </ul>
+  <p class="note">お住まいの自治体が出す情報もあわせてご確認ください。</p>
+
+  <footer>
+    当サイトは楽天アフィリエイトを利用した商品紹介を行っています。<br>
+    季節かご / kisetsukago.com
+  </footer>
+
+</div>
+</body>
+</html>
