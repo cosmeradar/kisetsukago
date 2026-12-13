@@ -20,8 +20,8 @@ from datetime import datetime, timedelta, timezone
 URL = "https://kisetsukago.com/"
 JST = timezone(timedelta(hours=9))
 UA = "kisetsukago-watch (+https://kisetsukago.com/)"
-# daily.yml の予定時刻（3:00 UTC＝日本時間の正午）。これより前は、その日の更新はまだ来ていなくて当然なので前日を基準にする
-DAILY_HOUR_JST = 12
+# daily.yml の予定時刻（21:00 UTC＝日本時間の朝6時）。これより前は、その日の更新はまだ来ていなくて当然なので前日を基準にする
+DAILY_HOUR_JST = 6
 # 基準日からこの日数以上古ければ失敗（＝2日続けて更新されていない）。1日の遅れは GitHub の定時実行の遅れでも起きる
 MAX_DAYS = 2
 
