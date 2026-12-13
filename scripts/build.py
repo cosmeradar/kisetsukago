@@ -410,7 +410,32 @@ SAMUI_KEN = {
     "keywords": ["あったかインナー", "電気毛布", "湯たんぽ"],
     "published": "2026-10-18",
 }
-YOMIMONO = [TOUYU_YASUI, SAMUI_KEN]
+# 読み物3本目（2026-12-13 運営者「1『一番寒い日』から」）。日別平年値から毎日組み立てる。
+# 題名の言い回し（1月下旬が多い・大寒より後）は ichiban_problems で見張る
+ICHIBAN_SAMUI = {
+    "id": "ichiban-samui-hi",
+    "out": "yomimono/ichiban-samui-hi/index.html",
+    "path": "/yomimono/ichiban-samui-hi/",
+    "name": "一番寒い日",
+    "h1": "一年で一番寒い日はいつ？",
+    "title": "一年で一番寒い日はいつ？47都道府県の平年値では1月下旬が多く、大寒（1月20日ごろ）より後",
+    "desc": "",  # ichiban_text が毎回データから作る
+    "lead": "一年で一番寒い日はいつ？気象庁の日別の平年値で、47都道府県の日平均気温・最低気温・最高気温が"
+            "いちばん低くなる日を並べ、大寒の日と比べました。",
+    "heading": "いちばん寒いころに選ばれているもの",
+    "keywords": ["ネックウォーマー", "電気ひざ掛け", "毛布"],
+    "published": "2026-12-13",
+}
+YOMIMONO = [TOUYU_YASUI, SAMUI_KEN, ICHIBAN_SAMUI]
+# 大寒の日（国立天文台 暦要項の二十四節気）。毎年2月ごろに翌年の分が出るので、1年ずつ足す
+DAIKAN = {2027: (1, 20)}
+NAO_REKIYOU = "https://eco.mtk.nao.ac.jp/koyomi/yoko/{year}/rekiyou{yy}2.html"
+ICHIBAN_MEASURES = [
+    ("tavg", "日平均気温"),
+    ("tmin", "日最低気温（朝の冷え込み）"),
+    ("tmax", "日最高気温（昼の寒さ）"),
+]
+ICHIBAN_CITIES = ["13", "27", "23", "01", "40"]  # 読者の多い順（東京・大阪・名古屋・札幌・福岡）
 HEINEN_MONTH_FILE = "data/heinen_month.json"
 HONSHU = {f"{i:02d}" for i in range(2, 36)}  # 青森〜山口
 JMA_YOUGO_KION = "https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html"
@@ -1874,6 +1899,125 @@ def samui_problems(rows, win):
     return problems
 
 
+def daikan_of(today):
+    """今日から見て、本文に書く大寒の日。2月5日を過ぎた年は次の年の分を使う。分からなければ None。"""
+    for year in sorted(DAIKAN):
+        if today <= date(year, 2, 5):
+            m, d = DAIKAN[year]
+            return date(year, m, d)
+    return None
+
+
+def nao_url(year):
+    return NAO_REKIYOU.format(year=year, yy=year % 100)
+
+
+def low_days(series):
+    """平年値がいちばん低い値と、その値が続く最初と最後の日（通し番号）。"""
+    low = min(series)
+    idx = [i for i, v in enumerate(series) if v == low]
+    return low, idx[0], idx[-1]
+
+
+def ichiban_rows(heinen, daikan):
+    dk = day_index(daikan.month, daikan.day)
+    rows = []
+    for code, pref in PREF.items():
+        st = heinen["stations"][code]
+        row = {"code": code, "pref": pref, "name": st["name"]}
+        for key, _ in ICHIBAN_MEASURES:
+            low, first, last = low_days(st[key])
+            row[key] = {"low": low, "first": first, "last": last, "mid": (first + last) / 2}
+        row["daikan_tavg"] = st["tavg"][dk]
+        row["daikan_gap"] = round(st["tavg"][dk] - row["tavg"]["low"], 1)
+        rows.append(row)
+    return rows
+
+
+def short_span(p):
+    a, b = md_of(p["first"]), md_of(p["last"])
+    return f"{a[0]}/{a[1]}" if a == b else f"{a[0]}/{a[1]}〜{b[0]}/{b[1]}"
+
+
+def long_span(p):
+    a, b = md_of(p["first"]), md_of(p["last"])
+    if a == b:
+        return f"{a[0]}月{a[1]}日"
+    return f"{a[0]}月{a[1]}日〜{b[1]}日" if a[0] == b[0] else f"{a[0]}月{a[1]}日〜{b[0]}月{b[1]}日"
+
+
+def median_day(rows, key):
+    mids = sorted(r[key]["mid"] for r in rows)
+    return md_text(int(mids[len(mids) // 2]))
+
+
+def ichiban_stats(rows, daikan):
+    dk = day_index(daikan.month, daikan.day)
+    late_from, late_to = day_index(1, 21), day_index(1, 31)
+    t = [r["tavg"] for r in rows]
+    return {
+        "before": sum(1 for p in t if p["last"] < dk),
+        "incl": sum(1 for p in t if p["first"] <= dk <= p["last"]),
+        "after": sum(1 for p in t if p["first"] > dk),
+        "late": sum(1 for p in t if late_from <= p["mid"] <= late_to),
+        "first": md_text(min(p["first"] for p in t)),
+        "last": md_text(max(p["last"] for p in t)),
+        "max_gap": max(r["daikan_gap"] for r in rows),
+    }
+
+
+def ichiban_text(rows, daikan):
+    """読み物の本文と説明文。平年値は10年ごとにしか変わらないが、数字はいつもデータから作る。"""
+    st = ichiban_stats(rows, daikan)
+    by = {r["code"]: r for r in rows}
+    dk_text = f"{daikan.year}年は{daikan.month}月{daikan.day}日"
+    text = {}
+    lede = (f"気象庁の日別の平年値（1991〜2020年）で、47都道府県の県庁所在地など1地点ずつを比べると、"
+            f"日平均気温がいちばん低くなる日は、{st['late']}地点で1月下旬（21日〜31日）に入ります。"
+            f"大寒（{dk_text}）より後にいちばん低くなる地点が{st['after']}、大寒の日を含む地点が{st['incl']}")
+    lede += (f"、大寒より前に終わる地点が{st['before']}です。" if st["before"]
+             else "で、大寒より前に終わる地点はありません。")
+    lede += ("、".join(f"{by[c]['pref']}（{by[c]['name']}）は{long_span(by[c]['tavg'])}"
+                       for c in ICHIBAN_CITIES) + "です（同じ値が続く日は、その期間）。")
+    text["lede"] = lede
+    text["spread"] = (f"いちばん低くなる日は、47地点で早いところは{st['first']}から、遅いところは{st['last']}までです。"
+                      f"朝の冷え込み（日最低気温）は遅めで、47地点の真ん中（中央値）は{median_day(rows, 'tmin')}、"
+                      f"昼の寒さ（日最高気温）は早めで{median_day(rows, 'tmax')}、"
+                      f"日平均気温は{median_day(rows, 'tavg')}です（同じ値が続く地点は、その期間の真ん中の日で数えています）。")
+    text["daikan"] = (f"大寒は二十四節気のひとつで、太陽黄経が300度になる日です（{dk_text}・国立天文台の暦要項）。"
+                      f"大寒の日の日平均気温の平年値と、その地点のいちばん低い値との差は、47地点とも"
+                      f"{value_text(st['max_gap'], '℃')}以内でした。")
+    differ = [r for r in rows
+              if r["name"] not in CAPITALS.get(r["code"], ("", ()))[0]
+              and r["name"] not in CAPITALS.get(r["code"], ("", ()))[1]]
+    point = "比べているのは、各都道府県の気象台などの観測点1か所の日別の平年値です。"
+    if differ:
+        point += ("・".join(f"{r['pref']}は{r['name']}" for r in differ)
+                  + "の値です（県庁所在地ではなく、その市に地方気象台があるため）。")
+    point += "平年値は30年間の平均なので、その年のいちばん寒い日は、年によって前後します。"
+    text["point"] = point
+    desc = (f"一年で一番寒い日は、気象庁の平年値（1991〜2020年）で比べると、47都道府県の{st['late']}地点で1月下旬。"
+            + "、".join(f"{by[c]['name']}は{long_span(by[c]['tavg'])}"
+                       for c in ICHIBAN_CITIES[:3])
+            + f"ごろです。大寒（{dk_text}）より後にいちばん寒くなる地点は{st['after']}あります。")
+    return text, desc, st
+
+
+def ichiban_problems(rows, st, daikan):
+    """題名の言い回しが、いまのデータで成り立つか。成り立たなければ、この読み物だけ書き換えずに知らせる。"""
+    name = "読み物「一年で一番寒い日はいつ？」"
+    if daikan is None:
+        return [f"{name}：次の年の大寒の日が DAIKAN に無い（国立天文台の暦要項 {nao_url(max(DAIKAN) + 1)} を見て足す）"]
+    if len(rows) != 47:
+        return [f"{name}：日別の平年値が47地点そろわない（{len(rows)}）"]
+    problems = []
+    if st["late"] * 2 <= len(rows):
+        problems.append(f"{name}：1月下旬にいちばん寒くなる地点が半分以下（{st['late']}）。題名を見直す")
+    if st["after"] * 2 <= len(rows):
+        problems.append(f"{name}：大寒より後にいちばん寒くなる地点が半分以下（{st['after']}）。題名を見直す")
+    return problems
+
+
 # ---------- 地図 ----------
 
 def short_pref(name):
@@ -2983,6 +3127,57 @@ def render_samui(page, rows, items, text, win):
     return page_html(page, body)
 
 
+def render_ichiban(page, rows, items, text, daikan):
+    """読み物「一年で一番寒い日はいつ？」。表は日別の平年値から毎回作る。"""
+    e = html.escape
+    lines = []
+    for r in rows:
+        cells = "".join(f'<td>{short_span(r[key])}<span class="sub">{value_text(r[key]["low"], "℃")}</span></td>'
+                        for key, _ in ICHIBAN_MEASURES)
+        lines.append(f'<tr id="p{r["code"]}"><th scope="row">{e(r["pref"])}<span class="sub">{e(r["name"])}</span></th>'
+                     f'{cells}<td>{value_text(r["daikan_tavg"], "℃")}'
+                     f'<span class="sub">差 {value_text(r["daikan_gap"], "℃")}</span></td></tr>')
+    body = f"""  <p class="stamp">気象庁「過去の気象データ検索」の日別の平年値（統計期間1991〜2020年）と国立天文台の暦要項をもとに当サイトが並べた／公開 {iso_text(page['published'])}</p>
+
+  <p class="lede">{e(text['lede'])}</p>
+
+  <h2>朝・昼・1日の平均で、いちばん寒い日は少しずれます</h2>
+  <p>{e(text['spread'])}</p>
+
+  <h2>大寒は一番寒い日？</h2>
+  <p>{e(text['daikan'])}</p>
+
+  <h2>47都道府県のいちばん寒い日（平年値）</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption>日別の平年値がいちばん低い日（同じ値が続く日はその期間）と、その値。右端は大寒（{daikan.month}/{daikan.day}）の日の日平均気温の平年値と、いちばん低い値との差（当サイトの集計）</caption>
+    <thead><tr><th scope="col">都道府県</th><th scope="col">日平均気温</th><th scope="col">朝（最低）</th><th scope="col">昼（最高）</th><th scope="col">大寒の日</th></tr></thead>
+    <tbody>
+      {"".join(lines)}
+    </tbody>
+  </table>
+  </div>
+
+  <h2>「県」ではなく「1つの地点」の、30年の平均です</h2>
+  <p>{e(text['point'])}</p>
+
+  <h2>寒い県と、毎日の気温</h2>
+  <p>1月の朝の冷え込みや冬日の日数で比べた順位は<a href="{SAMUI_KEN['path']}">{e(SAMUI_KEN['h1'])}</a>、その日の最高・最低気温と平年との差は<a href="{METRICS[0]['path']}">{e(METRICS[0]['h1'])}</a>で見られます。</p>
+
+  <h2>調べ方と出典</h2>
+  <p class="note">値は、気象庁「過去の気象データ検索」の平年値（日ごとの値）の表（統計期間1991〜2020年）です。いちばん低い日・中央値・大寒の日との差は当サイトの集計です。大寒の日は国立天文台の暦要項（二十四節気および雑節）によります。</p>
+  <ul class="links">
+    <li><a href="{JMA_ETRN}" rel="noopener">気象庁 過去の気象データ検索</a></li>
+    <li><a href="{nao_url(daikan.year)}" rel="noopener">国立天文台 暦要項 {daikan.year}年 二十四節気および雑節</a></li>
+  </ul>
+
+  <h2>{e(page['heading'])}</h2>
+  {items_html(page['keywords'], items)}
+  <p class="note">{ITEMS_NOTE}</p>
+"""
+    return page_html(page, body)
+
+
 def render_top(obs_at, results, season, guides, daily_at, touyu, denki=None, oroshi=None):
     entries = []
     for m in METRICS:
@@ -3262,6 +3457,15 @@ def main():
         s_rows, s_text, s_win = [], {}, {}
         samui_probs = [f"読み物「寒い県ランキング」：月ごとの平年値を読めない（{err}）"]
     proses[SAMUI_KEN["id"]] = "".join(s_text.values())
+    # 読み物「一年で一番寒い日はいつ？」：大寒の日が分からない・言い回しが成り立たなければ、この読み物だけ書き換えない
+    daikan = daikan_of(obs_day)
+    i_rows, i_text, i_desc, i_st = [], {}, "", {}
+    if daikan:
+        i_rows = ichiban_rows(heinen, daikan)
+        i_text, i_desc, i_st = ichiban_text(i_rows, daikan)
+    ichiban_probs = ichiban_problems(i_rows, i_st, daikan)
+    proses[ICHIBAN_SAMUI["id"]] = "".join(i_text.values())
+    descs[ICHIBAN_SAMUI["id"]] = i_desc
 
     problems = run_checks({
         "now": now_jst, "age": age, "daily_at": daily_at, "by_pref": by_pref,
@@ -3299,6 +3503,8 @@ def main():
           f"47市 {yasui_stats['c_n']}組 / 商品{len(items[TOUYU_YASUI['id']])}件")
     print(f"  読み物「{SAMUI_KEN['h1']}」: {len(s_rows)}地点 / 商品{len(items[SAMUI_KEN['id']])}件"
           f"{' / ★' + ' / '.join(samui_probs) if samui_probs else ''}")
+    print(f"  読み物「{ICHIBAN_SAMUI['h1']}」: {len(i_rows)}地点 / 大寒 {daikan} / 商品{len(items[ICHIBAN_SAMUI['id']])}件"
+          f"{' / ★' + ' / '.join(ichiban_probs) if ichiban_probs else ''}")
     if problems:
         print("--- 検査で問題を検出。公開しません ---")
         for p in problems:
@@ -3331,6 +3537,12 @@ def main():
     else:
         write(SAMUI_KEN["out"], render_samui(SAMUI_KEN, s_rows, items[SAMUI_KEN["id"]], s_text, s_win))
         written.append(SAMUI_KEN["out"])
+    if ichiban_probs:
+        warnings += ichiban_probs
+    else:
+        write(ICHIBAN_SAMUI["out"], render_ichiban({**ICHIBAN_SAMUI, "desc": i_desc}, i_rows,
+                                                   items[ICHIBAN_SAMUI["id"]], i_text, daikan))
+        written.append(ICHIBAN_SAMUI["out"])
     write(OUT_TOP, render_top(obs_at, results, season, guides, daily_at,
                               (touyu, touyu_latest, touyu_rows), (denki, denki_latest, denki_rows), oroshi_summ))
     write(OUT_SITEMAP, render_sitemap(obs_day.isoformat()))
