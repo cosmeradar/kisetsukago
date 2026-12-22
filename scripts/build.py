@@ -37,6 +37,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from datetime import date, datetime, timezone, timedelta
 
+import articles
+
 JST = timezone(timedelta(hours=9))
 
 LATEST_TIME = "https://www.jma.go.jp/bosai/amedas/data/latest_time.txt"
@@ -74,6 +76,7 @@ TOUYU_STALE_DAYS = 80
 DENKI_FILE = "data/denkidai.json"
 OROSHI_FILE = "data/oroshine.json"
 KAKEI_FILE = "data/kakei_denki.json"
+RYOKIN_FILE = "data/ryokin.json"
 # 日本卸電力取引所（JEPX）のスポット市場の取引結果（年度ごとのCSV）。利用条件＝「出所を明示した上でご利用下さい」
 JEPX_DOWNLOAD = "https://www.jepx.jp/_download.php"
 JEPX_PAGE = "https://www.jepx.jp/electricpower/market-data/spot/"
@@ -490,6 +493,9 @@ JEPX_AREAS = [
     ("北海道", "01"), ("東北", "04"), ("東京", "13"), ("中部", "23"), ("北陸", "16"),
     ("関西", "27"), ("中国", "34"), ("四国", "37"), ("九州", "40"),
 ]
+
+# 光熱費の読み物10本（2026-12-22・中身は scripts/articles.py）
+YOMIMONO = YOMIMONO + articles.PAGES
 
 ALL_PAGES = METRICS + GUIDES + [TOUYU, DENKIDAI, OROSHINE] + YOMIMONO
 
@@ -1301,14 +1307,31 @@ def kakei_sizes(rows):
     return {key: int(round(row[name])) for key, name in KAKEI_SIZES}
 
 
-def kakei_single(rows):
-    """単身世帯の第1表の電気代（四半期の1か月あたり）。"""
+# 光熱費の内訳（家計調査の用途分類の名前）
+KAKEI_COSTS = ["光熱・水道", "ガス代", "他の光熱", "上下水道料"]
+# 単身世帯の第2表（男女，年齢階級別）の見出し
+SINGLE_GROUPS = ["34歳以下", "35～59歳", "60歳以上", "(男)", "(男)34歳以下", "(男)35～59歳", "(男)60歳以上",
+                 "(女)", "(女)34歳以下", "(女)35～59歳", "(女)60歳以上"]
+
+
+def kakei_costs(rows, names):
+    """用途分類ごとの金額。names は {保存する名前: 表の見出し}。"""
+    out = {n: {} for n in names}
+    for cost in KAKEI_COSTS:
+        row = kakei_row(rows, cost)
+        for n, head in names.items():
+            out[n][cost] = int(round(row[head]))
+    return out
+
+
+def kakei_single(rows, name="電気代"):
+    """単身世帯の第1表の電気代など（四半期の1か月あたり）。"""
     head = next(r for r in rows if r and "単身世帯の実数" in [str(v).strip() for v in r if v is not None])
     k = [str(v).strip() if v is not None else "" for v in head].index("単身世帯の実数")
     for r in rows:
-        if "電気代" in [str(v).strip() for v in r if v is not None]:
+        if name in [str(v).strip() for v in r if v is not None]:
             return int(round(r[k]))
-    raise ValueError("単身世帯の電気代の行が見つかりません")
+    raise ValueError(f"単身世帯の{name}の行が見つかりません")
 
 
 def fetch_kakei_month(key):
@@ -1318,12 +1341,14 @@ def fetch_kakei_month(key):
     if "1-1" not in found or "3-1" not in found:
         return None
     every, city = kakei_cities(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["1-1"], kind=0))))
-    size = kakei_sizes(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["3-1"], kind=0))))
+    rows = first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["3-1"], kind=0)))
+    size = kakei_sizes(rows)
+    cost = kakei_costs(rows, {"all": "平均", **dict(KAKEI_SIZES)})
     odd = [v for v in [every, *size.values()] if not 4000 <= v <= 60000]
     odd += [f"{CAPITALS[c][0]} {v}" for c, v in city.items() if not 2000 <= v <= 80000]
     if len(city) != 47 or odd:
         raise ValueError(f"値がそろいません（{len(city)}市・範囲外 {odd}）")
-    return {"all": every, "city": city, "size": size, "released": released}
+    return {"all": every, "city": city, "size": size, "cost": cost, "released": released}
 
 
 def fetch_kakei_quarter(key):
@@ -1332,10 +1357,49 @@ def fetch_kakei_quarter(key):
     found, released = kakei_tables(KAKEI_SINGLE, y, KAKEI_QUARTER_CODE[q])
     if "1" not in found:
         return None
-    v = kakei_single(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["1"], kind=0))))
-    if not 2000 <= v <= 40000:
-        raise ValueError(f"単身世帯の電気代が範囲外です（{v}）")
-    return {"all": v, "released": released}
+    rows = first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["1"], kind=0)))
+    v = kakei_single(rows)
+    row = kakei_row(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["2"], kind=0))), "電気代")
+    group = {g: int(round(row["単身世帯" + g])) for g in SINGLE_GROUPS}
+    if not all(1500 <= x <= 40000 for x in [v, *group.values()]):
+        raise ValueError(f"単身世帯の電気代が範囲外です（{v}・{group}）")
+    return {"all": v, "group": group, "cost": {c: kakei_single(rows, c) for c in KAKEI_COSTS}, "released": released}
+
+
+# ---------- ガス・水道の料金（小売物価統計。電気代・灯油と同じ表） ----------
+RYOKIN_ITEMS = {"3605": ("都市ガス代", "1465.12MJ"), "3615": ("プロパンガス", "10m3"),
+                "3800": ("水道料", "20m3"), "4600": ("下水道料", "20m3")}
+
+
+def ryokin_prices(rows):
+    """{品目: {都道府県コード: 円}}。使用量の決まり（単位）が変わっていたら ValueError。"""
+    out = {}
+    for code, (name, amount) in RYOKIN_ITEMS.items():
+        prices, unit = item_prices(rows, code, name)
+        if amount not in unit.replace("㎥", "m3").replace("ｍ3", "m3"):
+            raise ValueError(f"{name}の使用量の決まりが変わっています（{unit}）")
+        # 水道・下水道は、市が料金を免除した月に0円になる
+        odd = [v for v in prices.values() if not (300 <= v <= 40000 or (v == 0 and code in ("3800", "4600")))]
+        if len(prices) < 45 or odd:
+            raise ValueError(f"{name}の値がそろいません（{len(prices)}市・範囲外 {odd}）")
+        out[code] = prices
+    return out
+
+
+def update_ryokin(data, denki):
+    """電気代に入っている月のうち、ガス・水道がまだ無い月を足す（同じ表なので、番号は電気代の記録を使う）。"""
+    notes, changed = [], False
+    for key in sorted(k for k in denki.get("statinf", {}) if k > max(data["months"]))[:3]:
+        try:
+            data["months"][key] = ryokin_prices(first_sheet_rows(
+                get_bytes(ESTAT_FILE.format(sid=denki["statinf"][key], kind=0))))
+        except Exception as err:
+            notes.append(f"ガス・水道の{month_text(key)}分を読めませんでした: {err}")
+            break
+        changed = True
+        print(f"  ガス・水道: {month_text(key)}分を足しました")
+        time.sleep(2)
+    return changed, notes
 
 
 def quarter_shift(key, n):
@@ -1670,7 +1734,7 @@ def summarize_touyu(data):
 
 def average(values):
     vals = [v for v in values if v is not None]
-    return round(sum(vals) / len(vals)) if vals else None
+    return (2 * sum(vals) + len(vals)) // (2 * len(vals)) if vals else None  # 四捨五入（round() は .5 を偶数へ丸める）
 
 
 def touyu_prose(data, latest, rows):
@@ -2429,7 +2493,7 @@ def run_checks(ctx):
     for page in ALL_PAGES:
         name = page["name"]
         group = ctx["items"][page["id"]]
-        if not group:
+        if not group and page["keywords"]:  # 商品を置かない読み物（keywords が空）は対象外
             problems.append(f"{name}のページの商品が0件")
         for it in group:
             if not it["url"] or "//" not in it["url"]:
@@ -3120,6 +3184,7 @@ def render_denkidai(data, latest, rows, items, prose, k, desc):
   <ul class="links">
     <li><a href="{TOUYU['path']}">{e(TOUYU['h1'])}</a>（県庁所在市別の灯油の値段・毎月）</li>
     <li><a href="{OROSHINE['path']}">{e(OROSHINE['h1'])}</a>（電力会社などが電気を仕入れる市場の値段・毎日）</li>
+    {"".join(f'<li><a href="{p["path"]}">{e(p["h1"])}</a></li>' for p in articles.PAGES)}
   </ul>
 
   <h2>{e(DENKIDAI['heading'])}</h2>
@@ -3497,8 +3562,8 @@ def render_top(obs_at, results, season, guides, daily_at, touyu, denki=None, oro
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {GA}
-<title>季節かご｜都道府県別の気温と、暖房・衣替えの目安、灯油の値段・電気代（毎日更新）</title>
-<meta name="description" content="気象庁と総務省などのデータをもとに、都道府県別のその日の最高気温・最低気温、暖房や衣替えの目安になる平年の気温、県庁所在市の灯油の値段と電気代、電気の卸値、雨量・風速・湿度をまとめています。">
+<title>季節かご｜都道府県別の気温と、暖房・衣替えの目安、電気代・ガス代・灯油の値段（毎日更新）</title>
+<meta name="description" content="気象庁と総務省などのデータをもとに、都道府県別のその日の最高気温・最低気温、暖房や衣替えの目安になる平年の気温、県庁所在市の灯油の値段、電気・ガス・水道の料金と光熱費の平均、電気の卸値、雨量・風速・湿度をまとめています。">
 <link rel="canonical" href="{SITE}/">
 <style>{CSS_TOP}</style>
 </head>
@@ -3647,6 +3712,17 @@ def main():
                         f"期末から{q_stale}日）。" + " / ".join(kakei_notes))
     kakei = summarize_kakei(kakei_data, denki_rows)
 
+    # ガス・水道の料金：電気代と同じ表。取れなくても前の値で読み物を作る
+    with open(RYOKIN_FILE, encoding="utf-8") as f:
+        ryokin = json.load(f)
+    ryokin_changed, ryokin_notes = update_ryokin(ryokin, denki)
+    for note in ryokin_notes:
+        print(f"  ※ {note}")
+    r_stale = denki_stale_days(ryokin, now_jst.date())
+    if r_stale > TOUYU_STALE_DAYS:
+        warnings.append(f"ガス・水道の料金が新しくなっていません（いちばん新しいのは"
+                        f"{month_text(max(ryokin['months']))}分・月末から{r_stale}日）。" + " / ".join(ryokin_notes))
+
     # 電気の卸値（JEPX）：取れなくても前の値でページを作り、何日も新しくならなければ知らせる
     if os.path.exists(OROSHI_FILE):
         with open(OROSHI_FILE, encoding="utf-8") as f:
@@ -3715,6 +3791,16 @@ def main():
     ichiban_probs = ichiban_problems(i_rows, i_st, daikan)
     proses[ICHIBAN_SAMUI["id"]] = "".join(i_text.values())
     descs[ICHIBAN_SAMUI["id"]] = i_desc
+
+    # 光熱費の読み物：作れなかったものは、その読み物だけ前の版のまま残して知らせる
+    made = articles.make_all(sys.modules[__name__], {
+        "ryokin": ryokin, "kakei": kakei_data, "touyu": touyu, "denki": denki, "denki_rows": denki_rows,
+        "denki_latest": denki_latest, "denki_kwh": denki.get("kwh", {}).get(denki_latest), "items": items})
+    for page, got, why in made:
+        proses[page["id"]] = got["prose"] + re.sub(r"<[^>]+>", "", got["body"].split("<ul class=\"grid\">")[0]) if got else ""
+        descs[page["id"]] = got["desc"] if got else ""
+        if why:
+            warnings.append(why)
 
     problems = run_checks({
         "now": now_jst, "age": age, "daily_at": daily_at, "by_pref": by_pref,
@@ -3792,6 +3878,10 @@ def main():
         write(ICHIBAN_SAMUI["out"], render_ichiban({**ICHIBAN_SAMUI, "desc": i_desc}, i_rows,
                                                    items[ICHIBAN_SAMUI["id"]], i_text, daikan))
         written.append(ICHIBAN_SAMUI["out"])
+    for page, got, _ in made:
+        if got:
+            write(page["out"], page_html(dict(page, desc=got["desc"]), got["body"]))
+            written.append(page["out"])
     write(OUT_TOP, render_top(obs_at, results, season, guides, daily_at,
                               (touyu, touyu_latest, touyu_rows), kakei, oroshi_summ))
     write(OUT_SITEMAP, render_sitemap(obs_day.isoformat()))
@@ -3799,6 +3889,9 @@ def main():
     if touyu_changed:
         write(TOUYU_FILE, json.dumps(touyu, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
         written.append(TOUYU_FILE)
+    if ryokin_changed:
+        write(RYOKIN_FILE, json.dumps(ryokin, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
+        written.append(RYOKIN_FILE)
     if kakei_changed:
         write(KAKEI_FILE, json.dumps(kakei_data, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
         written.append(KAKEI_FILE)
