@@ -54,6 +54,13 @@ GA_ID = "G-C46GBVZFLL"
 ESTAT_LIST = ("https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=1"
               "&toukei=00200571&tstat=000000680001&tclass1val=0&year={year}0&month={code}&result_back=1")
 ESTAT_FILE = "https://www.e-stat.go.jp/stat-search/file-download?statInfId={sid}&fileKind={kind}"
+# 家計調査（家計収支編）。家庭が実際に支払った電気代。二人以上の世帯は毎月（翌々月の上旬に公表）、単身世帯は四半期ごと
+KAKEI_LIST = ("https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200561&tstat=000000330001"
+              "&cycle={cycle}&year={year}0&month={code}&tclass1=000000330001&tclass2={t2}&tclass3={t3}")
+KAKEI_MONTHLY = {"cycle": 1, "t2": "000000330004", "t3": "000000330005"}   # 二人以上の世帯・詳細結果表・月次
+KAKEI_SINGLE = {"cycle": 2, "t2": "000000330022", "t3": "000000330023"}    # 単身世帯・詳細結果表・四半期
+SINGLE_STALE_DAYS = 170  # 単身世帯は3か月ごと・期末から40日ほどで公表される。次の期の公表は期末から約130日後
+KAKEI_QUARTER_CODE = {1: "11010300", 2: "12040600", 3: "23070900", 4: "24101200"}
 TOKYO_KEROSENE = "https://www.stat.go.jp/data/kouri/doukou/zuhyou/7301_3701_13.xlsx"
 KOURI_SCHEDULE = "https://www.stat.go.jp/data/kouhyou/e-stat_kouri_schedule.xml"
 WEEKLY_OFFICIAL = "https://www.enecho.meti.go.jp/statistics/petroleum_and_lpgas/pl007/results.html"
@@ -66,6 +73,7 @@ TOUYU_FILE = "data/touyu.json"
 TOUYU_STALE_DAYS = 80
 DENKI_FILE = "data/denkidai.json"
 OROSHI_FILE = "data/oroshine.json"
+KAKEI_FILE = "data/kakei_denki.json"
 # 日本卸電力取引所（JEPX）のスポット市場の取引結果（年度ごとのCSV）。利用条件＝「出所を明示した上でご利用下さい」
 JEPX_DOWNLOAD = "https://www.jepx.jp/_download.php"
 JEPX_PAGE = "https://www.jepx.jp/electricpower/market-data/spot/"
@@ -445,7 +453,9 @@ KOURI_HANASHI = "https://www.stat.go.jp/data/kouri/handbook/pdf/hanashi05_2026.p
 TOYOTOMI_MANUAL = "https://www.toyotomi.jp/manual/operation/LC-32P.pdf"
 
 # ---------- 電気代のページ ----------
-# 総務省「小売物価統計調査（動向編）」の品目3511 電気代。灯油と同じ表（主要品目の都市別小売価格）から毎月入れ替える。
+# 2026-12-22 から、家庭が実際に支払った額（総務省「家計調査」・KAKEI_*）を主にし、同じ使用量で比べた料金を従にした
+# （運営者承認。読者の語は「電気代 平均 一人暮らし」「4人家族」「札幌」で、402kWh の計算値では答えになっていなかった）。
+# 料金のほうは、総務省「小売物価統計調査（動向編）」の品目3511 電気代。灯油と同じ表（主要品目の都市別小売価格）から毎月入れ替える。
 # 電気代は電力会社の料金で決まる品目なので、同じ電力会社の地域の市はほぼ同じ金額になる（2026-11-29 運営者承認
 # 「承諾不要のデータで作る」。電力会社のでんき予報などは利用条件が事前承諾のため使わない）。
 DENKIDAI = {
@@ -453,10 +463,10 @@ DENKIDAI = {
     "out": "denkidai/index.html",
     "path": "/denkidai/",
     "name": "電気代",
-    "h1": "電気代（1か月・402kWhの場合）",
-    "title": "電気代の平均と推移（1か月・402kWh）｜47都道府県の県庁所在市別・総務省の毎月の調査",
-    "desc": "総務省の小売物価統計調査をもとに、47都道府県の県庁所在市の電気代（1か月に402kWhを使った場合）と、"
-            "1kWhあたりの金額、前の月・前の年からの値動き、灯油18リットルの値段を毎月まとめています。",
+    "h1": "電気代の平均（1か月・人数別と都道府県別）",
+    "title": "電気代の平均は月いくら？一人暮らし・2人・3人・4人家族と都道府県別｜総務省の家計調査で毎月更新",
+    "desc": "総務省の家計調査をもとに、1か月に実際に支払われた電気代の平均を、一人暮らしから6人以上までの人数別、"
+            "月別、47都道府県の県庁所在市別にまとめています。毎月入れ替えます。",
     "heading": "電気を使う暮らしに選ばれているもの",
     "keywords": ["電気毛布", "ワットチェッカー", "LED電球"],
 }
@@ -1239,6 +1249,124 @@ def update_denkidai(data, today):
     return changed, notes
 
 
+# ---------- 実際に支払った電気代（家計調査） ----------
+KAKEI_SIZES = [("2", "２人"), ("3", "３人"), ("4", "４人"), ("5", "５人"), ("6", "６人以上")]
+
+
+def kakei_tables(kind, year, code):
+    """e-Stat の一覧から {表番号: 番号} と公開日を返す。まだ公表されていない月は空。"""
+    page = get(KAKEI_LIST.format(year=year, code=code, **kind), as_json=False)
+    found, released = {}, None
+    for block in page.split("stat-dataset_list-item")[1:]:
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", block)))
+        no = re.search(r"表番号 (\d+(?:-\d+)?) ", text)
+        sid = re.search(r"statInfId=(\d+)&(?:amp;)?fileKind=0", block)
+        if not no or not sid:
+            continue
+        found.setdefault(no.group(1), sid.group(1))
+        day = re.search(r"公開（更新）日 (\d{4}-\d{2}-\d{2})", text)
+        if day:
+            released = released or day.group(1)
+    return found, released
+
+
+def kakei_row(rows, name):
+    """用途分類の名前（例「電気代」）の行と、見出しの行を {見出し: 値} にして返す。"""
+    head = body = None
+    for r in rows:
+        cells = [str(v).strip() if v is not None else "" for v in r]
+        if head is None and "用途分類" in cells:
+            head = cells
+        elif head is not None and body is None and name in cells:
+            body = r
+    if head is None or body is None:
+        raise ValueError(f"見出しか「{name}」の行が見つかりません")
+    return {h: body[i] for i, h in enumerate(head) if h and i < len(body)}
+
+
+def kakei_cities(rows):
+    """第1-1表（二人以上の世帯）の、全国と県庁所在市の電気代。"""
+    row = kakei_row(rows, "電気代")
+    by_city = {h.split(" ", 1)[1]: v for h, v in row.items() if re.match(r"\d{5} ", h)}
+    out = {}
+    for code, (city, _) in CAPITALS.items():
+        if isinstance(by_city.get(city), (int, float)):
+            out[code] = int(round(by_city[city]))
+    return int(round(row["全国"])), out
+
+
+def kakei_sizes(rows):
+    """第3-1表（二人以上の世帯）の、世帯の人数別の電気代。"""
+    row = kakei_row(rows, "電気代")
+    return {key: int(round(row[name])) for key, name in KAKEI_SIZES}
+
+
+def kakei_single(rows):
+    """単身世帯の第1表の電気代（四半期の1か月あたり）。"""
+    head = next(r for r in rows if r and "単身世帯の実数" in [str(v).strip() for v in r if v is not None])
+    k = [str(v).strip() if v is not None else "" for v in head].index("単身世帯の実数")
+    for r in rows:
+        if "電気代" in [str(v).strip() for v in r if v is not None]:
+            return int(round(r[k]))
+    raise ValueError("単身世帯の電気代の行が見つかりません")
+
+
+def fetch_kakei_month(key):
+    """その月の {all, city, size, released}。まだ公表されていなければ None。値がそろわなければ ValueError。"""
+    y, m = map(int, key.split("-"))
+    found, released = kakei_tables(KAKEI_MONTHLY, y, estat_month_code(m))
+    if "1-1" not in found or "3-1" not in found:
+        return None
+    every, city = kakei_cities(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["1-1"], kind=0))))
+    size = kakei_sizes(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["3-1"], kind=0))))
+    odd = [v for v in [every, *size.values()] if not 4000 <= v <= 60000]
+    odd += [f"{CAPITALS[c][0]} {v}" for c, v in city.items() if not 2000 <= v <= 80000]
+    if len(city) != 47 or odd:
+        raise ValueError(f"値がそろいません（{len(city)}市・範囲外 {odd}）")
+    return {"all": every, "city": city, "size": size, "released": released}
+
+
+def fetch_kakei_quarter(key):
+    """その四半期の単身世帯の {all, released}。まだ公表されていなければ None。"""
+    y, q = int(key[:4]), int(key[-1])
+    found, released = kakei_tables(KAKEI_SINGLE, y, KAKEI_QUARTER_CODE[q])
+    if "1" not in found:
+        return None
+    v = kakei_single(first_sheet_rows(get_bytes(ESTAT_FILE.format(sid=found["1"], kind=0))))
+    if not 2000 <= v <= 40000:
+        raise ValueError(f"単身世帯の電気代が範囲外です（{v}）")
+    return {"all": v, "released": released}
+
+
+def quarter_shift(key, n):
+    i = int(key[:4]) * 4 + int(key[-1]) - 1 + n
+    return f"{i // 4}Q{i % 4 + 1}"
+
+
+def update_kakei(data, today):
+    """家計調査の新しい月と四半期を足す。取れなくても前の値でページを作る。返すのは (書き換えたか, 気になったこと)。"""
+    notes, changed = [], False
+    now_q = f"{today.year}Q{(today.month - 1) // 3 + 1}"
+    for name, fetch, shift, end in (("months", fetch_kakei_month, month_shift, today.strftime("%Y-%m")),
+                                    ("single", fetch_kakei_quarter, quarter_shift, now_q)):
+        for _ in range(3):
+            key = shift(max(data[name]), 1)
+            if key >= end:
+                break
+            try:
+                got = fetch(key)
+            except Exception as err:
+                notes.append(f"家計調査の{key}分を読めませんでした: {err}")
+                break
+            if not got:
+                break
+            data[name][key] = got
+            changed = True
+            print(f"  家計調査: {key}分を足しました（{got['all']:,}円）")
+            time.sleep(2)
+    return changed, notes
+
+
 def summarize_denkidai(data, touyu):
     """いちばん新しい月の、県庁所在市ごとの電気代・1kWhあたり・前月差・前年同月差と、同じ月の灯油。安い順。
 
@@ -1276,37 +1404,81 @@ def denki_groups(rows):
     return [(v, groups[v]) for v in sorted(groups)]
 
 
-def denki_prose(data, latest, rows, touyu):
+def summarize_kakei(data, denki_rows):
+    """直近12か月の平均（人数別・県庁所在市別）、月別の表、単身世帯の直近4つの四半期。"""
+    months, single = data["months"], data["single"]
+    keys = sorted(months)[-12:]
+    before = sorted(months)[-24:-12]
+
+    def mean(pick, ks):
+        return int(round(sum(pick(months[k]) for k in ks) / len(ks))) if len(ks) == 12 else None
+    every = mean(lambda m: m["all"], keys)
+    quarters = sorted(single)[-4:]
+    s_vals = [(q, single[q]["all"]) for q in quarters]
+    per_kwh = {r["code"]: r["per_kwh"] for r in denki_rows}
+    sizes = []
+    for key, name in KAKEI_SIZES:
+        series = [(k, months[k]["size"][key]) for k in keys]
+        sizes.append({"name": name, "avg": mean(lambda m, key=key: m["size"][key], keys),
+                      "high": max(series, key=lambda x: x[1]), "low": min(series, key=lambda x: x[1])})
+    rows = []
+    for code, pref in PREF.items():
+        avg = mean(lambda m, code=code: m["city"][code], keys)
+        rows.append({"pref": pref, "code": code, "city": CAPITALS[code][0], "val": avg, "label": f"{avg:,}",
+                     "diff": avg - every, "last": months[keys[-1]]["city"][code], "per_kwh": per_kwh.get(code)})
+    rows.sort(key=lambda r: (r["val"], r["code"]))
+    return {
+        "keys": keys, "months": months, "all": every, "before": mean(lambda m: m["all"], before), "sizes": sizes,
+        "single": {"avg": int(round(sum(v for _, v in s_vals) / len(s_vals))), "quarters": s_vals,
+                   "high": max(s_vals, key=lambda x: x[1]), "low": min(s_vals, key=lambda x: x[1])},
+        "high": max(((k, months[k]["all"]) for k in keys), key=lambda x: x[1]),
+        "low": min(((k, months[k]["all"]) for k in keys), key=lambda x: x[1]),
+        "released": months[keys[-1]].get("released"), "rows": rows,
+    }
+
+
+def kakei_span(keys):
+    return f"{month_text(keys[0])}〜{month_text(keys[-1])}"
+
+
+def quarter_text(key):
+    q = int(key[-1])
+    return f"{key[:4]}年{q * 3 - 2}〜{q * 3}月"
+
+
+def single_span(k):
+    first, last = k["single"]["quarters"][0][0], k["single"]["quarters"][-1][0]
+    return f"{first[:4]}年{int(first[-1]) * 3 - 2}月〜{last[:4]}年{int(last[-1]) * 3}月"
+
+
+def kakei_size_answer(k):
+    by = {s["name"]: s["avg"] for s in k["sizes"]}
+    return (f"一人暮らしが{k['single']['avg']:,}円、2人が{by['２人']:,}円、3人が{by['３人']:,}円、"
+            f"4人が{by['４人']:,}円、5人が{by['５人']:,}円")
+
+
+def denki_desc(k):
+    return (f"電気代の平均は1か月あたり、{kakei_size_answer(k)}（総務省の家計調査・直近1年）。"
+            f"月別と、47都道府県の県庁所在市別の表を毎月入れ替えています。")
+
+
+def denki_prose(k):
     """電気代の本文。言い回しは固定で、毎月変わるのは月と数字だけ。"""
-    got = [r for r in rows if r["val"] is not None]
-    low, high = got[0], got[-1]
-    kwh = data.get("kwh", {}).get(latest)
-    groups = denki_groups(rows)
-    text = (f"総務省統計局の小売物価統計調査をもとに、47都道府県の県庁所在市の電気代を安い順に並べています。"
-            f"金額は、1か月に{kwh}kWhの電気を使った場合の料金です。"
-            f"{month_text(latest)}分は、最も安い{low['city']}（{low['pref']}）などで{low['val']:,}円、"
-            f"最も高い{high['city']}（{high['pref']}）などで{high['val']:,}円でした。"
-            f"1kWhあたりに直すと{low['per_kwh']:.1f}円から{high['per_kwh']:.1f}円です（当サイトの計算）。"
-            f"電気代は電力会社の料金で決まるため、同じ地域の市は同じ金額になり、47市の金額は{len(groups)}通りでした。")
-    avg = average(r["val"] for r in rows)
-    old_key = month_shift(latest, -12)
-    last = data["months"].get(old_key)
-    if avg is not None and last and data.get("kwh", {}).get(old_key) == kwh:
-        old = average(last.get(code) for code in PREF)
-        if old:
-            diff = avg - old
-            how = "高く" if diff > 0 else "安く" if diff < 0 else "同じ金額に"
-            amount = f"{abs(diff):,}円" if diff else ""
-            text += (f"47市の平均は{avg:,}円で、1年前の同じ月（{old:,}円）より{amount}{how}なっています"
-                     f"（平均は当サイトの計算）。")
-    elif avg is not None:
-        text += f"47市の平均は{avg:,}円です（当サイトの計算）。"
-    tokyo = next(r for r in rows if r["code"] == "13")
-    if tokyo["val"] is not None:
-        text += f"東京都区部は{tokyo['val']:,}円です。"
-    nxt = touyu.get("next_release")
-    if nxt:
-        text += f"値段は毎月1回の調査で、次の{month_text(nxt['month'])}分は{iso_text(nxt['date'])}に公表される予定です。"
+    text = (f"1か月の電気代の平均は、{kakei_size_answer(k)}です。総務省統計局の家計調査で、家庭が実際に支払った金額を"
+            f"直近1年分で平均しました（平均は当サイトの計算。2人以上は{kakei_span(k['keys'])}、"
+            f"一人暮らしは{single_span(k)}）。"
+            f"2人以上の世帯全体では{k['all']:,}円")
+    if k["before"]:
+        d = k["all"] - k["before"]
+        text += (f"で、その前の1年（{k['before']:,}円）より{abs(d):,}円{'高く' if d > 0 else '安く'}なっています。" if d
+                 else f"で、その前の1年と同じ金額です。")
+    else:
+        text += "です。"
+    lo, hi = k["rows"][0], k["rows"][-1]
+    text += (f"いちばん高かったのは{month_text(k['high'][0])}の{k['high'][1]:,}円、"
+             f"いちばん安かったのは{month_text(k['low'][0])}の{k['low'][1]:,}円でした。"
+             f"県庁所在市で比べると、最も安い{lo['city']}（{lo['pref']}）が{lo['val']:,}円、"
+             f"最も高い{hi['city']}（{hi['pref']}）が{hi['val']:,}円です。")
     return text
 
 
@@ -2236,6 +2408,16 @@ def run_checks(ctx):
         if not denki.get("kwh", {}).get(latest):
             problems.append(f"電気代の使用量（kWh）が無い（{month_text(latest)}分）")
 
+    kakei = ctx["kakei"]
+    if len(kakei["keys"]) != 12 or kakei["all"] is None or len(kakei["single"]["quarters"]) != 4:
+        problems.append("家計調査の電気代が1年分そろわない")
+    else:
+        for label, v in ([("全体", kakei["all"]), ("単身", kakei["single"]["avg"])]
+                         + [(z["name"], z["avg"]) for z in kakei["sizes"]]
+                         + [(r["city"], r["val"]) for r in kakei["rows"]]):
+            if not 3000 <= v <= 40000:
+                problems.append(f"家計調査の電気代が異常値: {label} {v}")
+
     # 卸値は取れなくても他のページを止めない（ここでは値の範囲だけを見る。取れない日が続けば warnings で知らせる）
     summ = ctx.get("oroshi")
     if summ:
@@ -2780,17 +2962,13 @@ def render_touyu(data, latest, rows, items, prose):
     return page_html(TOUYU, body)
 
 
-DENKI_MAP = {"name": "電気代（1か月）", "scale": ("heat",), "digits": 0, "unit": "円"}
+DENKI_MAP = {"name": "支払った電気代の平均（1か月）", "scale": ("heat",), "digits": 0, "unit": "円"}
 
 
-def denki_stamp(data, touyu, latest):
-    released = data.get("released", {}).get(latest)
-    text = f"総務省 小売物価統計調査（動向編）／{month_text(latest)}分"
-    if released:
-        text += f"（{iso_text(released)}公表）"
-    nxt = touyu.get("next_release")
-    if nxt:
-        text += f"／次は{month_text(nxt['month'])}分を{iso_text(nxt['date'])}に公表予定"
+def denki_stamp(k):
+    text = f"総務省 家計調査／{kakei_span(k['keys'])}の平均"
+    if k["released"]:
+        text += f"（{iso_text(k['released'])}公表分まで）"
     return text
 
 
@@ -2808,74 +2986,128 @@ def denki_chart(data):
     return line_chart_svg(vals, ticks, 5, 0, title, breaks), keys, vals
 
 
-def render_denkidai(data, latest, rows, items, prose, touyu):
+def render_denkidai(data, latest, rows, items, prose, k, desc):
     e = html.escape
-    got = [r["val"] for r in rows if r["val"] is not None]
-    low, high = (min(got), max(got)) if got else (0, 0)
+    keys12, kr, s = k["keys"], k["rows"], k["single"]
+    low, high = kr[0]["val"], kr[-1]["val"]
     kwh = data.get("kwh", {}).get(latest)
-    prev, last_year = month_shift(latest, -1), month_shift(latest, -12)
+    last = keys12[-1]
 
-    def kero(v):
-        return f"{v:,}円" if v is not None else "—"
+    size_rows = (f'<tr><th scope="row">一人暮らし</th><td>{s["avg"]:,}円</td><td>{s["avg"] * 12:,}円</td>'
+                 f'<td>{s["high"][1]:,}円<span class="sub">{quarter_text(s["high"][0])}</span></td>'
+                 f'<td>{s["low"][1]:,}円<span class="sub">{quarter_text(s["low"][0])}</span></td></tr>')
+    for z in k["sizes"]:
+        name = z["name"].translate(str.maketrans("２３４５６", "23456"))
+        size_rows += (f'<tr><th scope="row">{name}</th><td>{z["avg"]:,}円</td><td>{z["avg"] * 12:,}円</td>'
+                      f'<td>{z["high"][1]:,}円<span class="sub">{month_text(z["high"][0])}</span></td>'
+                      f'<td>{z["low"][1]:,}円<span class="sub">{month_text(z["low"][0])}</span></td></tr>')
+
+    month_rows = "".join(
+        f'<tr><th scope="row">{month_text(m)}</th><td>{k["months"][m]["all"]:,}円</td>'
+        + "".join(f'<td>{k["months"][m]["size"][c]:,}円</td>' for c in ("2", "3", "4", "5")) + "</tr>"
+        for m in reversed(keys12))
+    single_rows = "".join(f'<tr><th scope="row">{quarter_text(q)}</th><td>{v:,}円</td></tr>'
+                          for q, v in reversed(s["quarters"]))
+
     table_rows = "".join(
         f'<tr id="p{r["code"]}"><th scope="row">{e(r["pref"])}<span class="sub">{e(r["city"])}</span></th>'
-        f"<td>{(str(format(r['val'], ',')) + '円') if r['val'] is not None else '—'}</td>"
-        f"<td>{(format(r['per_kwh'], '.1f') + '円') if r['per_kwh'] is not None else '—'}</td>"
-        f"<td>{signed_yen(r['mom'])}</td><td>{signed_yen(r['yoy'])}</td><td>{kero(r['kero'])}</td></tr>"
-        for r in rows)
+        f"<td>{r['val']:,}円</td><td>{signed_yen(r['diff'])}</td><td>{r['last']:,}円</td>"
+        f"<td>{(format(r['per_kwh'], '.1f') + '円') if r['per_kwh'] is not None else '—'}</td></tr>"
+        for r in kr)
 
     group_rows = "".join(
-        f'<tr><th scope="row">{v:,}円</th><td>{e("・".join(r["city"] for r in rs))}</td></tr>'
+        f'<tr><th scope="row">{v:,}円</th><td>{rs[0]["per_kwh"]:.1f}円</td><td>{signed_yen(rs[0]["yoy"])}</td>'
+        f'<td style="white-space:normal">{e("・".join(r["city"] for r in rs))}</td></tr>'
         for v, rs in denki_groups(rows))
 
     chart, keys, vals = denki_chart(data)
     kwh_map = data.get("kwh", {})
-    changes = [k for i, k in enumerate(keys[1:], 1) if kwh_map.get(k) != kwh_map.get(keys[i - 1])]
+    changes = [c for i, c in enumerate(keys[1:], 1) if kwh_map.get(c) != kwh_map.get(keys[i - 1])]
     change_note = "".join(
-        f"{month_text(k)}分から、もとになる使用量が1か月{kwh_map.get(month_shift(k, -1))}kWhから"
-        f"{kwh_map.get(k)}kWhに変わりました（総務省が基本銘柄を改正）。"
-        for k in changes)
-    t_latest = vals[-1]
+        f"{month_text(c)}分から、もとになる使用量が1か月{kwh_map.get(month_shift(c, -1))}kWhから"
+        f"{kwh_map.get(c)}kWhに変わりました（総務省が基本銘柄を改正）。"
+        for c in changes)
     yearly = {}
-    for k, v in zip(keys, vals):
+    for c, v in zip(keys, vals):
         if v is not None:
-            yearly.setdefault(int(k[:4]), []).append(v)
+            yearly.setdefault(int(c[:4]), []).append(v)
     year_rows = "".join(f'<tr><th scope="row">{y}年</th><td>{sum(v) / len(v):.1f}円</td></tr>'
                         for y, v in sorted(yearly.items()) if len(v) == 12)
 
-    body = f"""  <p class="stamp">{e(denki_stamp(data, touyu, latest))}</p>
+    body = f"""  <p class="stamp">{e(denki_stamp(k))}</p>
 
   <p class="lede">{e(prose)}</p>
 
-  <h2>全国の分布（{month_text(latest)}分・1か月{kwh}kWhの場合）</h2>
-  <div class="mapwrap">{japan_map_svg(rows, DENKI_MAP, low, high)}</div>
-  <p class="mapkey"><span>{low:,}円</span>{legend_svg(DENKI_MAP, low, high)}<span>{high:,}円</span></p>
-  <p class="note">都道府県をおおよその位置に並べたもので、実際の面積や形とは異なります。マス目の数字は、その都道府県の県庁所在市の電気代（円）です。マス目を押すと<a href="#hyou">下の表</a>の該当する行に移動します。</p>
-
-  <h2 id="hyou">都道府県別 県庁所在市の電気代</h2>
+  <h2 id="ninzu">人数別 1か月の電気代の平均</h2>
   <div class="tablewrap">
   <table class="cols">
-    <caption>{month_text(latest)}分・1か月{kwh}kWhの場合の電気代（安い順）。1kWhあたりは電気代÷{kwh}（当サイトの計算）。前月差・前年同月差は、同じ市の{month_text(prev)}分・{month_text(last_year)}分との差です（使用量の決まりが違う月とは比べていません）。灯油は同じ月の18リットルの店頭価格です</caption>
-    <thead><tr><th scope="col">都道府県</th><th scope="col">1か月</th><th scope="col">1kWhあたり</th><th scope="col">前月差</th><th scope="col">前年同月差</th><th scope="col">灯油18L</th></tr></thead>
+    <caption>実際に支払われた電気代の平均（2人以上は{kakei_span(keys12)}の12か月、一人暮らしは{single_span(k)}。平均と1年分は当サイトの計算）</caption>
+    <thead><tr><th scope="col">世帯の人数</th><th scope="col">1か月の平均</th><th scope="col">1年分</th><th scope="col">高かった時期</th><th scope="col">安かった時期</th></tr></thead>
+    <tbody>
+      {size_rows}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">1年分は、1か月の平均を12倍した金額です。どれも、その月に電気代の支払いが無かった世帯も含めた平均です。一人暮らしの調査結果は3か月ごとにまとめて公表されるため、時期も3か月ごとです。</p>
+
+  <h2 id="tsuki">月別の電気代の平均（2人以上の世帯）</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption>{kakei_span(keys12)}に支払われた電気代（1世帯あたり・新しい月から）</caption>
+    <thead><tr><th scope="col">支払った月</th><th scope="col">全体</th><th scope="col">2人</th><th scope="col">3人</th><th scope="col">4人</th><th scope="col">5人</th></tr></thead>
+    <tbody>
+      {month_rows}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">家計調査は、電気を使った月ではなく、支払った日（口座振替の場合は振替日）の月で集計しています。たとえば1月に使った分は、2月以降の金額に表れることがあります（総務省統計局「<a href="https://www.stat.go.jp/data/kakei/2025np/pdf/gaiyou.pdf" rel="noopener">家計調査の概要</a>」）。</p>
+
+  <h2 id="hitori">一人暮らしの電気代の平均（3か月ごと）</h2>
+  <table class="cols">
+    <caption>単身世帯が支払った電気代（1か月あたり・新しい時期から）</caption>
+    <thead><tr><th scope="col">時期</th><th scope="col">1か月あたり</th></tr></thead>
+    <tbody>
+      {single_rows}
+    </tbody>
+  </table>
+  <p class="note">一人暮らし（単身世帯）の調査には、学生の単身世帯は入っていません（総務省統計局「家計調査の概要」）。</p>
+
+  <h2>全国の分布（支払った電気代の平均・2人以上の世帯）</h2>
+  <div class="mapwrap">{japan_map_svg(kr, DENKI_MAP, low, high)}</div>
+  <p class="mapkey"><span>{low:,}円</span>{legend_svg(DENKI_MAP, low, high)}<span>{high:,}円</span></p>
+  <p class="note">都道府県をおおよその位置に並べたもので、実際の面積や形とは異なります。マス目の数字は、その都道府県の県庁所在市の1か月の平均（円）です。マス目を押すと<a href="#hyou">下の表</a>の該当する行に移動します。</p>
+
+  <h2 id="hyou">都道府県別 県庁所在市の電気代の平均</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption>2人以上の世帯が支払った電気代（{kakei_span(keys12)}の平均・安い順）。全国との差は、全国平均{k['all']:,}円との差。1kWhあたりは、{month_text(latest)}分の料金を{kwh}kWhで割った値（どれも当サイトの計算）</caption>
+    <thead><tr><th scope="col">都道府県</th><th scope="col">1か月の平均</th><th scope="col">全国との差</th><th scope="col">{int(last[5:])}月の支払い</th><th scope="col">1kWhあたり</th></tr></thead>
     <tbody>
       {table_rows}
     </tbody>
   </table>
   </div>
-  <p class="note">電気代は、総務省統計局の小売物価統計調査の品目「電気代」で、「従量電灯，アンペア制（契約電流50アンペア）又は最低料金制」の料金を、1か月{kwh}kWh使ったとして計算した金額です（<a href="{KOURI_HINMOKU}" rel="noopener">調査品目及び基本銘柄</a>）。それぞれの地域の電力会社の料金で計算されるため、実際の家庭の電気代は、契約や使った量によって変わります。出典：総務省統計局「小売物価統計調査（動向編）」主要品目の都市別小売価格（<a href="https://www.e-stat.go.jp/" rel="noopener">政府統計の総合窓口 e-Stat</a>）を加工して作成。</p>
+  <p class="note">県庁所在市の値は、市ごとに100世帯前後（東京都区部などはもっと多い）の調査の結果で、月によって大きく動くことがあります。そのため、このページでは12か月の平均で並べています。世帯の人数や、暖房・給湯に電気を使うかどうかでも金額は変わります。出典：総務省統計局「家計調査（家計収支編）」二人以上の世帯 第1-1表・第3-1表、単身世帯 第1表（<a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200561&amp;tstat=000000330001" rel="noopener">政府統計の総合窓口 e-Stat</a>）を加工して作成。</p>
 
-  <h2>同じ金額の市（{month_text(latest)}分）</h2>
+  <h2 id="kuraberu">自分の家の電気代と比べるとき</h2>
+  <p>平均より高いときの理由は、「使った量が多い」と「1kWhあたりの料金が高い」の2つに分けられます。検針票や電力会社の会員ページにある1か月の請求額を、使用量（kWh）で割ると、自分の家の1kWhあたりの金額になります。上の表の「1kWhあたり」は、同じ市で{kwh}kWhを使った場合の値です。料金には、使う量に関係なくかかる基本料金や、使う量に応じて変わる単価が含まれるため、使用量が違うと1kWhあたりの金額も変わります。</p>
+
+  <h2 id="ryokin">同じ量を使った場合の電気料金（1か月{kwh}kWh・{month_text(latest)}分）</h2>
+  <p>使う量をそろえると、地域ごとの料金の違いが見えます。電力会社の料金で決まるため、同じ地域の市は同じ金額になります。</p>
+  <div class="tablewrap">
   <table class="cols">
-    <caption>電気代が同じ金額の県庁所在市をまとめたもの（安い順）</caption>
-    <thead><tr><th scope="col">1か月</th><th scope="col">県庁所在市</th></tr></thead>
+    <caption>1か月{kwh}kWhを使った場合の料金（安い順）。前年同月差は{month_text(month_shift(latest, -12))}分との差</caption>
+    <thead><tr><th scope="col">1か月</th><th scope="col">1kWhあたり</th><th scope="col">前年同月差</th><th scope="col">県庁所在市</th></tr></thead>
     <tbody>
       {group_rows}
     </tbody>
   </table>
+  </div>
+  <p class="note">総務省統計局の小売物価統計調査の品目「電気代」で、「従量電灯，アンペア制（契約電流50アンペア）又は最低料金制」の料金を、1か月{kwh}kWh使ったとして計算した金額です（<a href="{KOURI_HINMOKU}" rel="noopener">調査品目及び基本銘柄</a>）。1kWhあたりは当サイトの計算です。出典：総務省統計局「小売物価統計調査（動向編）」主要品目の都市別小売価格（<a href="https://www.e-stat.go.jp/" rel="noopener">政府統計の総合窓口 e-Stat</a>）を加工して作成。</p>
 
-  <h2>東京都区部の推移（1kWhあたり・{month_text(keys[0])}〜{month_text(keys[-1])}）</h2>
+  <h2>東京都区部の料金の推移（1kWhあたり・{month_text(keys[0])}〜{month_text(keys[-1])}）</h2>
   <div class="mapwrap">{chart}</div>
-  <p class="note">東京都区部の電気代を、そのときの使用量（kWh）で割って1kWhあたりにした値です（当サイトの計算）。{month_text(keys[-1])}分は{t_latest:.1f}円でした。{e(change_note)}点線はその区切りです。</p>
+  <p class="note">上の料金を、そのときの使用量（kWh）で割って1kWhあたりにした値です（当サイトの計算）。{month_text(keys[-1])}分は{vals[-1]:.1f}円でした。{e(change_note)}点線はその区切りです。</p>
   <table class="cols">
     <caption>東京都区部の年平均（1kWhあたり・12か月の平均・当サイトの計算）</caption>
     <thead><tr><th scope="col">年</th><th scope="col">1kWhあたり</th></tr></thead>
@@ -2886,7 +3118,7 @@ def render_denkidai(data, latest, rows, items, prose, touyu):
 
   <h2>関連するページ</h2>
   <ul class="links">
-    <li><a href="{TOUYU['path']}">{e(TOUYU['h1'])}</a>（同じ調査の県庁所在市別の灯油の値段）</li>
+    <li><a href="{TOUYU['path']}">{e(TOUYU['h1'])}</a>（県庁所在市別の灯油の値段・毎月）</li>
     <li><a href="{OROSHINE['path']}">{e(OROSHINE['h1'])}</a>（電力会社などが電気を仕入れる市場の値段・毎日）</li>
   </ul>
 
@@ -2894,7 +3126,7 @@ def render_denkidai(data, latest, rows, items, prose, touyu):
   {items_html(DENKIDAI['keywords'], items)}
   <p class="note">{ITEMS_NOTE}</p>
 """
-    return page_html(DENKIDAI, body)
+    return page_html(dict(DENKIDAI, desc=desc), body)
 
 
 def fmt_c(v):
@@ -3229,16 +3461,15 @@ def render_top(obs_at, results, season, guides, daily_at, touyu, denki=None, oro
       </a>
     </li>""")
     if denki:
-        d_data, d_latest, d_rows = denki
-        got = [r["val"] for r in d_rows if r["val"] is not None]
-        d_low, d_high = (min(got), max(got)) if got else (0, 0)
+        d_rows = denki["rows"]
+        d_low, d_high = d_rows[0]["val"], d_rows[-1]["val"]
         entries.append(f"""    <li>
       <a class="entry" href="{DENKIDAI['path']}">
         <span class="t">{DENKIDAI['h1']}</span>
-        <span class="d">総務省の毎月の調査をもとに、47都道府県の県庁所在市の電気代（1か月{d_data.get('kwh', {}).get(d_latest)}kWhの場合）を並べています。1kWhあたりの金額と、同じ月の灯油の値段も載せています。</span>
+        <span class="d">総務省の家計調査をもとに、家庭が実際に支払った電気代の平均を並べています。1か月あたり、{html.escape(kakei_size_answer(denki))}です。</span>
         <span class="mapwrap">{japan_map_svg(d_rows, DENKI_MAP, d_low, d_high, mini=True)}</span>
         <span class="mapkey"><span>{d_low:,}円</span>{legend_svg(DENKI_MAP, d_low, d_high)}<span>{d_high:,}円</span></span>
-        <span class="d">{html.escape(denki_stamp(d_data, t_data, d_latest))}／押すと都道府県別の一覧へ</span>
+        <span class="d">{html.escape(denki_stamp(denki))}／押すと人数別・月別・都道府県別の一覧へ</span>
       </a>
     </li>""")
     if oroshi:
@@ -3399,6 +3630,23 @@ def main():
                         f"月末から{d_stale}日）。" + " / ".join(denki_notes))
     denki_latest, denki_rows = summarize_denkidai(denki, touyu)
 
+    # 家庭が支払った電気代（家計調査）：取れなくても前の値でページを作る
+    with open(KAKEI_FILE, encoding="utf-8") as f:
+        kakei_data = json.load(f)
+    kakei_changed, kakei_notes = update_kakei(kakei_data, now_jst.date())
+    for note in kakei_notes:
+        print(f"  ※ {note}")
+    k_stale = denki_stale_days(kakei_data, now_jst.date())
+    if k_stale > TOUYU_STALE_DAYS:
+        warnings.append(f"家計調査の電気代が新しくなっていません（いちばん新しいのは"
+                        f"{month_text(max(kakei_data['months']))}分・月末から{k_stale}日）。" + " / ".join(kakei_notes))
+    q = max(kakei_data["single"])
+    q_stale = (now_jst.date() - date.fromisoformat(month_shift(f"{q[:4]}-{int(q[-1]) * 3:02d}", 1) + "-01")).days
+    if q_stale > SINGLE_STALE_DAYS:
+        warnings.append(f"家計調査の一人暮らしの電気代が新しくなっていません（いちばん新しいのは{quarter_text(q)}分・"
+                        f"期末から{q_stale}日）。" + " / ".join(kakei_notes))
+    kakei = summarize_kakei(kakei_data, denki_rows)
+
     # 電気の卸値（JEPX）：取れなくても前の値でページを作り、何日も新しくならなければ知らせる
     if os.path.exists(OROSHI_FILE):
         with open(OROSHI_FILE, encoding="utf-8") as f:
@@ -3442,7 +3690,8 @@ def main():
         proses[g["id"]] = guide_prose(g, view, rows)
     descs = {g["id"]: guide_desc(g, *guides[g["id"]]) for g in GUIDES}
     proses[TOUYU["id"]] = touyu_prose(touyu, touyu_latest, touyu_rows)
-    proses[DENKIDAI["id"]] = denki_prose(denki, denki_latest, denki_rows, touyu)
+    proses[DENKIDAI["id"]] = denki_prose(kakei)
+    descs[DENKIDAI["id"]] = denki_desc(kakei)
     proses[OROSHINE["id"]] = oroshine_prose(oroshi_summ) if oroshi_summ else ""
     # 読み物：数字は毎回データから計算し、言い回しが成り立たなければ検査で止める
     yasui_stats = touyu_month_stats(touyu)
@@ -3471,7 +3720,7 @@ def main():
         "now": now_jst, "age": age, "daily_at": daily_at, "by_pref": by_pref,
         "obs": obs, "daily": daily, "results": results, "heinen": heinen,
         "guides": {k: v[1] for k, v in guides.items()}, "items": items, "proses": proses, "descs": descs,
-        "touyu": touyu, "denki": denki, "oroshi": oroshi_summ,
+        "touyu": touyu, "denki": denki, "kakei": kakei, "oroshi": oroshi_summ,
     })
     # 読み物の言い回しが成り立たないときは、その読み物だけ書き換えずに知らせる（ほかのページは止めない）
     yasui_problems = touyu_yasui_problems(yasui_stats)
@@ -3521,7 +3770,7 @@ def main():
     write(TOUYU["out"], render_touyu(touyu, touyu_latest, touyu_rows, items[TOUYU["id"]],
                                      proses[TOUYU["id"]]))
     write(DENKIDAI["out"], render_denkidai(denki, denki_latest, denki_rows, items[DENKIDAI["id"]],
-                                           proses[DENKIDAI["id"]], touyu))
+                                           proses[DENKIDAI["id"]], kakei, descs[DENKIDAI["id"]]))
     written = [p["out"] for p in METRICS + GUIDES + [TOUYU, DENKIDAI]]
     if oroshi_summ:
         write(OROSHINE["out"], render_oroshine(oroshi, oroshi_summ, items[OROSHINE["id"]], proses[OROSHINE["id"]]))
@@ -3544,12 +3793,15 @@ def main():
                                                    items[ICHIBAN_SAMUI["id"]], i_text, daikan))
         written.append(ICHIBAN_SAMUI["out"])
     write(OUT_TOP, render_top(obs_at, results, season, guides, daily_at,
-                              (touyu, touyu_latest, touyu_rows), (denki, denki_latest, denki_rows), oroshi_summ))
+                              (touyu, touyu_latest, touyu_rows), kakei, oroshi_summ))
     write(OUT_SITEMAP, render_sitemap(obs_day.isoformat()))
     written += [OUT_TOP, OUT_SITEMAP]
     if touyu_changed:
         write(TOUYU_FILE, json.dumps(touyu, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
         written.append(TOUYU_FILE)
+    if kakei_changed:
+        write(KAKEI_FILE, json.dumps(kakei_data, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
+        written.append(KAKEI_FILE)
     if denki_changed:
         write(DENKI_FILE, json.dumps(denki, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
         written.append(DENKI_FILE)
