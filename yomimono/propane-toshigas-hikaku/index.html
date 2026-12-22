@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C46GBVZFLL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-C46GBVZFLL');
+</script>
+<script src="/assets/track.js" defer></script>
+<title>プロパンガスと都市ガスの料金比較｜どっちが高い？熱の量をそろえて47都市で計算｜季節かご</title>
+<meta name="description" content="同じ熱の量で比べると、プロパンガスは都市ガスの約1.7倍（2026年11月・47の県庁所在市の平均）。1立方メートルの熱量の違いと、47都市の料金を並べた表を毎月更新。">
+<link rel="canonical" href="https://kisetsukago.com/yomimono/propane-toshigas-hikaku/">
+<style>
+  :root{
+    --paper:#FBFAF6; --ink:#1C2A33; --ink-soft:#5A6670;
+    --ai:#2F4E7C; --koke:#6B7F5B; --hi:#B4472B; --cold:#3C6E8F; --rule:#E2DFD5;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;
+    --gothic:"Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:var(--gothic);font-size:16px;line-height:1.9}
+  a{color:var(--ai);text-underline-offset:.2em}
+  a:focus-visible{outline:2px solid var(--ai);outline-offset:3px}
+  h2{font-size:.75rem;letter-spacing:.2em;color:var(--ink-soft);font-weight:600;
+     margin:0 0 1rem;padding-top:2.25rem;border-top:1px solid var(--rule)}
+  .note{font-size:.875rem;color:var(--ink-soft)}
+  ul.links{list-style:none;margin:0;padding:0;font-size:.9375rem}
+  ul.links li{margin-bottom:.35rem}
+  footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--rule);
+         font-size:.8125rem;color:var(--ink-soft)}
+  .mapwrap{overflow-x:auto;margin:0 0 .85rem;padding-bottom:.2rem}
+  .tablewrap{overflow-x:auto;margin:0 0 1rem}
+  .tablewrap table.cols{margin-bottom:.4rem}
+  .tablewrap table.cols th[scope=row]{white-space:nowrap}
+  svg.jmap{display:block;width:100%;height:auto}
+  svg.jmap:not(.mini){min-width:30rem}
+  svg.jmap text{text-anchor:middle;font-family:var(--gothic);fill:var(--ink)}
+  svg.jmap .mn{font-size:11px}
+  svg.jmap .mv{font-size:13px;font-variant-numeric:tabular-nums}
+  svg.jmap a{cursor:pointer}
+  svg.jmap a:hover rect{stroke:var(--ink);stroke-width:1.5}
+  .mapkey{display:flex;align-items:center;gap:.5rem;margin:0 0 .85rem;
+          font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  svg.jkey{height:10px;width:11rem;flex:0 0 auto}
+
+  .wrap{max-width:44rem;margin:0 auto;padding:3rem 1.5rem}
+  .home{font-size:.8125rem;color:var(--ink-soft);margin:0 0 2rem}
+  h1{font-family:var(--mincho);font-size:2rem;font-weight:400;
+     letter-spacing:.1em;margin:0 0 .4rem}
+  .stamp{font-size:.75rem;letter-spacing:.16em;color:var(--ink-soft);margin:0 0 2.5rem}
+  .lede{font-family:var(--mincho);font-size:1.0625rem;margin:0 0 2.5rem}
+  table{width:100%;border-collapse:collapse;font-size:.9375rem}
+  th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--rule);
+        vertical-align:baseline}
+  th[scope=row]{font-weight:400;width:38%}
+  td.t{width:34%;font-variant-numeric:tabular-nums}
+  td.s{color:var(--ink-soft);font-size:.875rem}
+  tbody tr:target{background:#F1ECE0}
+  .tag{font-size:.75rem;letter-spacing:.06em;margin-left:.3rem}
+  .tag.hot{color:var(--hi)}
+  .tag.cold{color:var(--cold)}
+  table.cols th[scope=row]{width:auto}
+  table.cols th[scope=col]{font-size:.8125rem;font-weight:600;white-space:nowrap}
+  table.cols td{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.cols caption{caption-side:top;text-align:left;font-size:.8125rem;
+                     color:var(--ink-soft);padding:0 0 .5rem}
+  svg.chart{display:block;width:100%;height:auto;min-width:30rem}
+  svg.chart .grid{stroke:var(--rule);stroke-width:1}
+  svg.chart .ax{font-size:11px;fill:var(--ink-soft);font-family:var(--gothic)}
+  svg.chart .line{fill:none;stroke:var(--hi);stroke-width:2}
+  .sub{display:block;font-size:.75rem;color:var(--ink-soft);line-height:1.5}
+  h3.kw{font-size:.875rem;font-weight:600;margin:0 0 .75rem}
+  h3.kw::before{content:"／ ";color:var(--koke)}
+  ul.grid{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1.5rem 1rem;
+          grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
+  .card a{display:block;text-decoration:none;color:var(--ink)}
+  .card img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+            background:#fff;border:1px solid var(--rule)}
+  .pname{display:-webkit-box;font-size:.8125rem;line-height:1.6;margin-top:.5rem;
+         -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .price{display:block;font-size:.875rem;margin-top:.25rem}
+  .rev,.shop{display:block;font-size:.75rem;color:var(--ink-soft)}
+  @media (max-width:30rem){.wrap{padding:2.25rem 1rem} h1{font-size:1.625rem}
+    table.cols{font-size:.875rem} table.cols th,table.cols td{padding:.4rem .3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="home"><a href="/">季節かご</a></p>
+
+  <h1>プロパンガスと都市ガスはどっちが高い？</h1>
+  <p class="stamp">総務省 小売物価統計調査／2026年11月分／公開 2026年12月22日</p>
+
+  <p class="lede">同じ量の熱を使うなら、プロパンガスのほうが高くなります。100メガジュールあたりの料金に直すと、47の県庁所在市の平均はプロパンガスが1,000円、都市ガスが583円で、プロパンガスは都市ガスの約1.7倍でした（2026年11月・当サイトの計算）。47市のすべてでプロパンガスのほうが高く、差が最も大きいのは千葉市（千葉県）の約2.3倍、最も小さいのは佐賀市（佐賀県）の約1.3倍です。</p>
+
+  <h2>同じ立方メートルでは比べられない理由</h2>
+  <p>プロパンガスと都市ガスは、1立方メートルから出る熱の量が違います。神奈川県LPガス協会の説明では、プロパンガスは99メガジュール、都市ガスは大手の会社の場合で45メガジュールです（<a href="https://www.kanagawalpg.or.jp/lpg/01.html" rel="noopener">神奈川県LPガス協会</a>・2026年12月22日確認）。</p>
+  <p>プロパンガスは都市ガスの約2.2倍の熱が出るので、請求書の「1立方メートルあたりの金額」をそのまま比べると、プロパンガスが実際より高く見えます。このページでは、熱の量をそろえて比べています。</p>
+
+  <h2 id="hyou">47都市のプロパンガスと都市ガスの料金</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption><span style="display:block;max-width:min(100%,calc(100vw - 48px))">2026年11月分。100MJあたりは、料金を熱の量（プロパンガス10立方メートル＝990MJ、都市ガス1465.12MJ）で割って100倍した値。差が大きい順（当サイトの計算）</span></caption>
+    <thead><tr><th scope="col">都道府県</th><th scope="col">プロパン10m³</th><th scope="col">都市ガス1465MJ</th><th scope="col">プロパン100MJ</th><th scope="col">都市ガス100MJ</th><th scope="col">プロパン÷都市ガス</th></tr></thead>
+    <tbody>
+      <tr id="p12"><th scope="row">千葉県<span class="sub">千葉市</span></th><td>10,817円</td><td>6,840円</td><td>1,093円</td><td>467円</td><td>2.3倍</td></tr><tr id="p20"><th scope="row">長野県<span class="sub">長野市</span></th><td>10,087円</td><td>7,080円</td><td>1,019円</td><td>483円</td><td>2.1倍</td></tr><tr id="p11"><th scope="row">埼玉県<span class="sub">さいたま市</span></th><td>9,743円</td><td>6,840円</td><td>984円</td><td>467円</td><td>2.1倍</td></tr><tr id="p25"><th scope="row">滋賀県<span class="sub">大津市</span></th><td>9,532円</td><td>6,787円</td><td>963円</td><td>463円</td><td>2.1倍</td></tr><tr id="p10"><th scope="row">群馬県<span class="sub">前橋市</span></th><td>9,570円</td><td>6,890円</td><td>967円</td><td>470円</td><td>2.1倍</td></tr><tr id="p28"><th scope="row">兵庫県<span class="sub">神戸市</span></th><td>9,942円</td><td>7,268円</td><td>1,004円</td><td>496円</td><td>2.0倍</td></tr><tr id="p14"><th scope="row">神奈川県<span class="sub">横浜市</span></th><td>9,350円</td><td>6,840円</td><td>944円</td><td>467円</td><td>2.0倍</td></tr><tr id="p01"><th scope="row">北海道<span class="sub">札幌市</span></th><td>10,861円</td><td>8,016円</td><td>1,097円</td><td>547円</td><td>2.0倍</td></tr><tr id="p09"><th scope="row">栃木県<span class="sub">宇都宮市</span></th><td>9,100円</td><td>6,840円</td><td>919円</td><td>467円</td><td>2.0倍</td></tr><tr id="p05"><th scope="row">秋田県<span class="sub">秋田市</span></th><td>11,090円</td><td>8,492円</td><td>1,120円</td><td>580円</td><td>1.9倍</td></tr><tr id="p15"><th scope="row">新潟県<span class="sub">新潟市</span></th><td>9,450円</td><td>7,268円</td><td>955円</td><td>496円</td><td>1.9倍</td></tr><tr id="p27"><th scope="row">大阪府<span class="sub">大阪市</span></th><td>9,300円</td><td>7,268円</td><td>939円</td><td>496円</td><td>1.9倍</td></tr><tr id="p19"><th scope="row">山梨県<span class="sub">甲府市</span></th><td>10,083円</td><td>7,924円</td><td>1,018円</td><td>541円</td><td>1.9倍</td></tr><tr id="p13"><th scope="row">東京都<span class="sub">東京都区部</span></th><td>8,650円</td><td>6,840円</td><td>874円</td><td>467円</td><td>1.9倍</td></tr><tr id="p21"><th scope="row">岐阜県<span class="sub">岐阜市</span></th><td>9,717円</td><td>7,690円</td><td>982円</td><td>525円</td><td>1.9倍</td></tr><tr id="p04"><th scope="row">宮城県<span class="sub">仙台市</span></th><td>9,273円</td><td>7,382円</td><td>937円</td><td>504円</td><td>1.9倍</td></tr><tr id="p07"><th scope="row">福島県<span class="sub">福島市</span></th><td>10,925円</td><td>8,786円</td><td>1,104円</td><td>600円</td><td>1.8倍</td></tr><tr id="p06"><th scope="row">山形県<span class="sub">山形市</span></th><td>11,510円</td><td>9,332円</td><td>1,163円</td><td>637円</td><td>1.8倍</td></tr><tr id="p29"><th scope="row">奈良県<span class="sub">奈良市</span></th><td>8,943円</td><td>7,268円</td><td>903円</td><td>496円</td><td>1.8倍</td></tr><tr id="p30"><th scope="row">和歌山県<span class="sub">和歌山市</span></th><td>8,875円</td><td>7,268円</td><td>896円</td><td>496円</td><td>1.8倍</td></tr><tr id="p08"><th scope="row">茨城県<span class="sub">水戸市</span></th><td>9,910円</td><td>8,343円</td><td>1,001円</td><td>569円</td><td>1.8倍</td></tr><tr id="p44"><th scope="row">大分県<span class="sub">大分市</span></th><td>10,647円</td><td>8,973円</td><td>1,075円</td><td>612円</td><td>1.8倍</td></tr><tr id="p23"><th scope="row">愛知県<span class="sub">名古屋市</span></th><td>9,122円</td><td>7,690円</td><td>921円</td><td>525円</td><td>1.8倍</td></tr><tr id="p03"><th scope="row">岩手県<span class="sub">盛岡市</span></th><td>10,490円</td><td>9,059円</td><td>1,060円</td><td>618円</td><td>1.7倍</td></tr><tr id="p17"><th scope="row">石川県<span class="sub">金沢市</span></th><td>10,812円</td><td>9,404円</td><td>1,092円</td><td>642円</td><td>1.7倍</td></tr><tr id="p22"><th scope="row">静岡県<span class="sub">静岡市</span></th><td>10,065円</td><td>8,768円</td><td>1,017円</td><td>598円</td><td>1.7倍</td></tr><tr id="p42"><th scope="row">長崎県<span class="sub">長崎市</span></th><td>10,246円</td><td>9,100円</td><td>1,035円</td><td>621円</td><td>1.7倍</td></tr><tr id="p18"><th scope="row">福井県<span class="sub">福井市</span></th><td>10,733円</td><td>9,550円</td><td>1,084円</td><td>652円</td><td>1.7倍</td></tr><tr id="p33"><th scope="row">岡山県<span class="sub">岡山市</span></th><td>11,288円</td><td>10,074円</td><td>1,140円</td><td>688円</td><td>1.7倍</td></tr><tr id="p24"><th scope="row">三重県<span class="sub">津市</span></th><td>8,470円</td><td>7,690円</td><td>856円</td><td>525円</td><td>1.6倍</td></tr><tr id="p34"><th scope="row">広島県<span class="sub">広島市</span></th><td>10,198円</td><td>9,281円</td><td>1,030円</td><td>633円</td><td>1.6倍</td></tr><tr id="p31"><th scope="row">鳥取県<span class="sub">鳥取市</span></th><td>10,725円</td><td>9,782円</td><td>1,083円</td><td>668円</td><td>1.6倍</td></tr><tr id="p26"><th scope="row">京都府<span class="sub">京都市</span></th><td>7,862円</td><td>7,268円</td><td>794円</td><td>496円</td><td>1.6倍</td></tr><tr id="p16"><th scope="row">富山県<span class="sub">富山市</span></th><td>10,730円</td><td>9,987円</td><td>1,084円</td><td>682円</td><td>1.6倍</td></tr><tr id="p39"><th scope="row">高知県<span class="sub">高知市</span></th><td>10,168円</td><td>9,623円</td><td>1,027円</td><td>657円</td><td>1.6倍</td></tr><tr id="p45"><th scope="row">宮崎県<span class="sub">宮崎市</span></th><td>10,194円</td><td>9,655円</td><td>1,030円</td><td>659円</td><td>1.6倍</td></tr><tr id="p35"><th scope="row">山口県<span class="sub">山口市</span></th><td>11,031円</td><td>10,481円</td><td>1,114円</td><td>715円</td><td>1.6倍</td></tr><tr id="p43"><th scope="row">熊本県<span class="sub">熊本市</span></th><td>9,525円</td><td>9,100円</td><td>962円</td><td>621円</td><td>1.5倍</td></tr><tr id="p36"><th scope="row">徳島県<span class="sub">徳島市</span></th><td>9,987円</td><td>9,623円</td><td>1,009円</td><td>657円</td><td>1.5倍</td></tr><tr id="p37"><th scope="row">香川県<span class="sub">高松市</span></th><td>9,757円</td><td>9,623円</td><td>986円</td><td>657円</td><td>1.5倍</td></tr><tr id="p47"><th scope="row">沖縄県<span class="sub">那覇市</span></th><td>9,761円</td><td>9,699円</td><td>986円</td><td>662円</td><td>1.5倍</td></tr><tr id="p32"><th scope="row">島根県<span class="sub">松江市</span></th><td>9,805円</td><td>9,889円</td><td>990円</td><td>675円</td><td>1.5倍</td></tr><tr id="p40"><th scope="row">福岡県<span class="sub">福岡市</span></th><td>8,939円</td><td>9,172円</td><td>903円</td><td>626円</td><td>1.4倍</td></tr><tr id="p46"><th scope="row">鹿児島県<span class="sub">鹿児島市</span></th><td>9,262円</td><td>9,585円</td><td>936円</td><td>654円</td><td>1.4倍</td></tr><tr id="p02"><th scope="row">青森県<span class="sub">青森市</span></th><td>9,841円</td><td>10,333円</td><td>994円</td><td>705円</td><td>1.4倍</td></tr><tr id="p38"><th scope="row">愛媛県<span class="sub">松山市</span></th><td>9,148円</td><td>9,623円</td><td>924円</td><td>657円</td><td>1.4倍</td></tr><tr id="p41"><th scope="row">佐賀県<span class="sub">佐賀市</span></th><td>9,607円</td><td>11,005円</td><td>970円</td><td>751円</td><td>1.3倍</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">元の調査は、プロパンガスが10立方メートル（990メガジュール）、都市ガスがその約1.5倍の熱量を使った場合の料金です。どちらの料金にも使う量によらない基本料金が入っていて、使う量が多いほど1メガジュールあたりは安くなります。そのため、実際に同じ量を使った場合の差は、この表より小さくなると考えられます。都市ガスの1立方メートルあたりの熱量は、会社によって違います。出典：総務省統計局「小売物価統計調査（動向編）」主要品目の都市別小売価格（都市ガス代・プロパンガス）（<a href="https://www.e-stat.go.jp/" rel="noopener">政府統計の総合窓口 e-Stat</a>）を加工して作成。使用量の決まりは<a href="https://www.stat.go.jp/data/kouri/doukou/2025np/pdf/hinmoku2025.pdf" rel="noopener">調査品目及び基本銘柄</a>によります。</p>
+
+  <h2>都市ガスの検針票と比べるとき</h2>
+  <p>プロパンガスで10立方メートルを使う家が都市ガスにした場合、同じ熱を出すのに必要な量は約22立方メートルです（99÷45×10）。引っ越しの前に比べるときは、使う量をこのように読みかえてください。</p>
+
+  <h2>あわせて見られるページ</h2>
+  <ul class="links"><li><a href="/yomimono/propane-heikin/">プロパンガスの料金は平均いくら？</a>（都道府県別の料金と推移）</li><li><a href="/yomimono/kounetsuhi-heikin/">光熱費の平均は月いくら？</a>（ガス代の人数別の平均）</li><li><a href="/yomimono/hikkoshi-denki/">引っ越しの電気の契約はいつまでに？</a>（電気の手続き）</li></ul>
+
+  <h2>ほかのページ</h2>
+  <ul class="links"><li><a href="/kion/">都道府県別の気温</a></li><li><a href="/uryo/">都道府県別の雨量</a></li><li><a href="/fusoku/">都道府県別の風速</a></li><li><a href="/shitsudo/">都道府県別の湿度</a></li><li><a href="/danbou/">暖房はいつから？いつまで？</a></li><li><a href="/koromogae/">衣替えの時期はいつ？</a></li><li><a href="/touyu/">灯油の値段（18リットル）</a></li><li><a href="/denkidai/">電気代の平均（1か月・人数別と都道府県別）</a></li><li><a href="/oroshine/">電気の卸値（エリア別・今日と明日）</a></li><li><a href="/yomimono/touyu-yasui-jiki/">灯油は何月が安い？</a></li><li><a href="/yomimono/samui-ken-ranking/">日本で一番寒い県は？寒い県ランキング</a></li><li><a href="/yomimono/ichiban-samui-hi/">一年で一番寒い日はいつ？</a></li><li><a href="/yomimono/propane-heikin/">プロパンガスの料金は平均いくら？</a></li><li><a href="/yomimono/hitorigurashi-denkidai/">一人暮らしの電気代は月いくら？</a></li><li><a href="/yomimono/denkidai-1kwh/">電気代の1kWhは何円？</a></li><li><a href="/yomimono/kounetsuhi-heikin/">光熱費の平均は月いくら？</a></li><li><a href="/yomimono/denkidai-takai-tsuki/">電気代は何月が一番高い？</a></li><li><a href="/yomimono/hikkoshi-denki/">引っ越しの電気の契約はいつまでに？</a></li><li><a href="/yomimono/danbou-kigu-denkidai/">暖房器具の電気代を比較</a></li><li><a href="/yomimono/touyu-eakon-dotchi/">灯油とエアコンの暖房はどっちが安い？</a></li><li><a href="/yomimono/suidoudai-takai-ken/">水道代が高い県はどこ？</a></li></ul>
+
+  <h2>このページの位置づけ</h2>
+  <p class="note">当サイトは商品を紹介することを目的としています。気象情報や防災情報を提供するものではなく、健康や安全に関する判断の根拠として使えるものではありません。気象に関する情報や警戒の呼びかけは、下記の公式発表をご確認ください。</p>
+
+  <h2>公式情報</h2>
+  <ul class="links">
+    <li><a href="https://www.jma.go.jp/jma/index.html" rel="noopener">気象庁</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/warning/" rel="noopener">気象庁 警報・注意報</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/map.html" rel="noopener">気象庁 天気予報</a></li>
+    <li><a href="https://www.wbgt.env.go.jp/" rel="noopener">環境省 熱中症予防情報サイト</a></li>
+    <li><a href="https://www.bousai.go.jp/" rel="noopener">内閣府 防災情報のページ</a></li>
+  </ul>
+  <p class="note">お住まいの自治体が出す情報もあわせてご確認ください。</p>
+
+  <footer>
+    当サイトは楽天アフィリエイトを利用した商品紹介を行っています。<br>
+    季節かご / kisetsukago.com
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C46GBVZFLL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-C46GBVZFLL');
+</script>
+<script src="/assets/track.js" defer></script>
+<title>電気代の1kWhは何円？47都市の単価と、家電の消費電力から電気代を計算する早見表｜季節かご</title>
+<meta name="description" content="電気代の1kWhは目安で31円。47の県庁所在市では、402kWh使った場合で32.8円〜48.1円、平均37.3円（2026年11月）。50Wから1500Wまでの電気代の早見表も。">
+<link rel="canonical" href="https://kisetsukago.com/yomimono/denkidai-1kwh/">
+<style>
+  :root{
+    --paper:#FBFAF6; --ink:#1C2A33; --ink-soft:#5A6670;
+    --ai:#2F4E7C; --koke:#6B7F5B; --hi:#B4472B; --cold:#3C6E8F; --rule:#E2DFD5;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;
+    --gothic:"Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:var(--gothic);font-size:16px;line-height:1.9}
+  a{color:var(--ai);text-underline-offset:.2em}
+  a:focus-visible{outline:2px solid var(--ai);outline-offset:3px}
+  h2{font-size:.75rem;letter-spacing:.2em;color:var(--ink-soft);font-weight:600;
+     margin:0 0 1rem;padding-top:2.25rem;border-top:1px solid var(--rule)}
+  .note{font-size:.875rem;color:var(--ink-soft)}
+  ul.links{list-style:none;margin:0;padding:0;font-size:.9375rem}
+  ul.links li{margin-bottom:.35rem}
+  footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--rule);
+         font-size:.8125rem;color:var(--ink-soft)}
+  .mapwrap{overflow-x:auto;margin:0 0 .85rem;padding-bottom:.2rem}
+  .tablewrap{overflow-x:auto;margin:0 0 1rem}
+  .tablewrap table.cols{margin-bottom:.4rem}
+  .tablewrap table.cols th[scope=row]{white-space:nowrap}
+  svg.jmap{display:block;width:100%;height:auto}
+  svg.jmap:not(.mini){min-width:30rem}
+  svg.jmap text{text-anchor:middle;font-family:var(--gothic);fill:var(--ink)}
+  svg.jmap .mn{font-size:11px}
+  svg.jmap .mv{font-size:13px;font-variant-numeric:tabular-nums}
+  svg.jmap a{cursor:pointer}
+  svg.jmap a:hover rect{stroke:var(--ink);stroke-width:1.5}
+  .mapkey{display:flex;align-items:center;gap:.5rem;margin:0 0 .85rem;
+          font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  svg.jkey{height:10px;width:11rem;flex:0 0 auto}
+
+  .wrap{max-width:44rem;margin:0 auto;padding:3rem 1.5rem}
+  .home{font-size:.8125rem;color:var(--ink-soft);margin:0 0 2rem}
+  h1{font-family:var(--mincho);font-size:2rem;font-weight:400;
+     letter-spacing:.1em;margin:0 0 .4rem}
+  .stamp{font-size:.75rem;letter-spacing:.16em;color:var(--ink-soft);margin:0 0 2.5rem}
+  .lede{font-family:var(--mincho);font-size:1.0625rem;margin:0 0 2.5rem}
+  table{width:100%;border-collapse:collapse;font-size:.9375rem}
+  th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--rule);
+        vertical-align:baseline}
+  th[scope=row]{font-weight:400;width:38%}
+  td.t{width:34%;font-variant-numeric:tabular-nums}
+  td.s{color:var(--ink-soft);font-size:.875rem}
+  tbody tr:target{background:#F1ECE0}
+  .tag{font-size:.75rem;letter-spacing:.06em;margin-left:.3rem}
+  .tag.hot{color:var(--hi)}
+  .tag.cold{color:var(--cold)}
+  table.cols th[scope=row]{width:auto}
+  table.cols th[scope=col]{font-size:.8125rem;font-weight:600;white-space:nowrap}
+  table.cols td{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.cols caption{caption-side:top;text-align:left;font-size:.8125rem;
+                     color:var(--ink-soft);padding:0 0 .5rem}
+  svg.chart{display:block;width:100%;height:auto;min-width:30rem}
+  svg.chart .grid{stroke:var(--rule);stroke-width:1}
+  svg.chart .ax{font-size:11px;fill:var(--ink-soft);font-family:var(--gothic)}
+  svg.chart .line{fill:none;stroke:var(--hi);stroke-width:2}
+  .sub{display:block;font-size:.75rem;color:var(--ink-soft);line-height:1.5}
+  h3.kw{font-size:.875rem;font-weight:600;margin:0 0 .75rem}
+  h3.kw::before{content:"／ ";color:var(--koke)}
+  ul.grid{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1.5rem 1rem;
+          grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
+  .card a{display:block;text-decoration:none;color:var(--ink)}
+  .card img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+            background:#fff;border:1px solid var(--rule)}
+  .pname{display:-webkit-box;font-size:.8125rem;line-height:1.6;margin-top:.5rem;
+         -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .price{display:block;font-size:.875rem;margin-top:.25rem}
+  .rev,.shop{display:block;font-size:.75rem;color:var(--ink-soft)}
+  @media (max-width:30rem){.wrap{padding:2.25rem 1rem} h1{font-size:1.625rem}
+    table.cols{font-size:.875rem} table.cols th,table.cols td{padding:.4rem .3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="home"><a href="/">季節かご</a></p>
+
+  <h1>電気代の1kWhは何円？</h1>
+  <p class="stamp">総務省 小売物価統計調査／2026年11月分／公開 2026年12月22日</p>
+
+  <p class="lede">電気代の1kWhあたりの値段は、家電のカタログなどで使われる目安が31円（税込）です。実際の料金は地域で違い、1か月に402kWhを使った場合を1kWhあたりに直すと、47の県庁所在市の平均は37.3円、最も安い大津市などで32.8円、最も高い札幌市で48.1円でした（2026年11月・当サイトの計算）。家電の電気代は「消費電力（kW）×使った時間×1kWhの値段」で計算できます。</p>
+
+  <h2>目安の31円は誰が決めたもの？</h2>
+  <p>家電メーカーなどでつくる全国家庭電気製品公正取引協議会が定めた「目安単価」です。協議会は「現在の目安単価は、令和4年7月22日に改定された31円/kWh(税込)です」と説明しています（<a href="https://www.eftc.or.jp/qa/" rel="noopener">協議会のよくある質問</a>・2026年12月22日確認）。協議会は、電力料金は契約する会社によって違うため、目安となる単価を定めているとしています。</p>
+
+  <h2 id="hyou">47都市の1kWhあたりの電気代</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption><span style="display:block;max-width:min(100%,calc(100vw - 48px))">1か月に402kWhを使った場合の料金を402で割った値（2026年11月分・安い順・当サイトの計算）</span></caption>
+    <thead><tr><th scope="col">1kWhあたり</th><th scope="col">402kWhの料金</th><th scope="col">県庁所在市</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">32.8円</th><td>13,200円</td><td><span style="white-space:normal">大津市・京都市・大阪市・神戸市・奈良市・和歌山市</span></td></tr><tr><th scope="row">34.5円</th><td>13,875円</td><td><span style="white-space:normal">福岡市・佐賀市・長崎市・熊本市・大分市・宮崎市・鹿児島市</span></td></tr><tr><th scope="row">35.8円</th><td>14,381円</td><td><span style="white-space:normal">富山市・金沢市・福井市</span></td></tr><tr><th scope="row">36.2円</th><td>14,550円</td><td><span style="white-space:normal">鳥取市・松江市・岡山市・広島市・山口市</span></td></tr><tr><th scope="row">37.3円</th><td>14,981円</td><td><span style="white-space:normal">徳島市・高松市・松山市・高知市</span></td></tr><tr><th scope="row">39.1円</th><td>15,703円</td><td><span style="white-space:normal">長野市・岐阜市・静岡市・名古屋市・津市</span></td></tr><tr><th scope="row">39.2円</th><td>15,775円</td><td><span style="white-space:normal">水戸市・宇都宮市・前橋市・さいたま市・千葉市・東京都区部・横浜市・甲府市</span></td></tr><tr><th scope="row">39.7円</th><td>15,977円</td><td><span style="white-space:normal">青森市・盛岡市・仙台市・秋田市・山形市・福島市・新潟市</span></td></tr><tr><th scope="row">42.3円</th><td>17,001円</td><td><span style="white-space:normal">那覇市</span></td></tr><tr><th scope="row">48.1円</th><td>19,322円</td><td><span style="white-space:normal">札幌市</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">基本料金も含めた金額を使用量で割っているので、使う量が違うと1kWhあたりの金額も変わります。地域の電力会社の料金で計算した調査で、ほかの会社や別のプランの料金とは違います。出典：総務省統計局「小売物価統計調査（動向編）」主要品目の都市別小売価格（電気代）（<a href="https://www.e-stat.go.jp/" rel="noopener">政府統計の総合窓口 e-Stat</a>）を加工して作成。使用量の決まりは<a href="https://www.stat.go.jp/data/kouri/doukou/2025np/pdf/hinmoku2025.pdf" rel="noopener">調査品目及び基本銘柄</a>によります。</p>
+
+  <h2>消費電力から電気代を計算する早見表</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption><span style="display:block;max-width:min(100%,calc(100vw - 48px))">消費電力ごとの電気代。31円は目安単価、安い地域・高い地域は上の表の最も安い32.8円と最も高い48.1円で計算（当サイトの計算）</span></caption>
+    <thead><tr><th scope="col">消費電力</th><th scope="col">1時間（31円）</th><th scope="col">1時間（安い地域）</th><th scope="col">1時間（高い地域）</th><th scope="col">1日8時間×30日（31円）</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">50W<span class="sub">電気毛布など</span></th><td>1.6円</td><td>1.6円</td><td>2.4円</td><td>372円</td></tr><tr><th scope="row">100W</th><td>3.1円</td><td>3.3円</td><td>4.8円</td><td>744円</td></tr><tr><th scope="row">300W</th><td>9.3円</td><td>9.9円</td><td>14.4円</td><td>2,232円</td></tr><tr><th scope="row">500W<span class="sub">電気カーペット（2畳）など</span></th><td>15.5円</td><td>16.4円</td><td>24.0円</td><td>3,720円</td></tr><tr><th scope="row">600W</th><td>18.6円</td><td>19.7円</td><td>28.8円</td><td>4,464円</td></tr><tr><th scope="row">1,000W</th><td>31.0円</td><td>32.8円</td><td>48.1円</td><td>7,440円</td></tr><tr><th scope="row">1,200W<span class="sub">ドライヤー・電気ストーブなど</span></th><td>37.2円</td><td>39.4円</td><td>57.7円</td><td>8,928円</td></tr><tr><th scope="row">1,500W<span class="sub">オイルヒーター（強）など</span></th><td>46.5円</td><td>49.3円</td><td>72.1円</td><td>11,160円</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">表示どおりの電力を使い続けた場合の金額です。温度を自動で調節する家電は、使っている間に電力が下がるので、実際はこれより安くなることがあります。</p>
+
+  <h2>自分の家の1kWhは何円？</h2>
+  <p>検針票か会員ページで、1か月の請求額と使用量（kWh）を見て、請求額を使用量で割ります。たとえば請求額が12,000円、使用量が300kWhなら、12,000÷300で1kWhあたり40円です。</p>
+
+  <h2>あわせて見られるページ</h2>
+  <ul class="links"><li><a href="/yomimono/danbou-kigu-denkidai/">暖房器具の電気代を比較</a>（器具ごとの1時間と1か月）</li><li><a href="/denkidai/">電気代の平均（1か月・人数別と都道府県別）</a>（実際に支払った電気代）</li><li><a href="/yomimono/hitorigurashi-denkidai/">一人暮らしの電気代は月いくら？</a>（年齢別・男女別）</li></ul>
+
+  <h2>家電の電気代を測るときに選ばれているもの</h2>
+  <h3 class="kw">ワットチェッカー</h3><ul class="grid"><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pmmbn.wqniy5f7.g00pmmbn.wqnizbca/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsanwadirect%2F700-tap071%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fsanwadirect%2Fi%2F10099744%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/sanwadirect/cabinet/event/1219_ss/main/700-tap071.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">【TVで紹介されました】【楽天1位受賞】電源タップ 個別 スイッチ ワットモニター ワットメーター ワットチェッカー 節電 消費電力計 検電器 6個口 1.5m 個別スイッチ 雷ガード マグネット 延長コード コンセント タップ 1m</span></a><span class="price">4,480円</span><span class="rev">レビュー38件</span><span class="shop">サンワダイレクト楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00uw8zn.wqniy8b6.g00uw8zn.wqniz417/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fluluone%2F802-kzm-timer-50e%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fluluone%2Fi%2F10003632%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/luluone/cabinet/13530654/kzmee12428b279781a7.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">エコキーパー エコチェッカー コンセント ボタン 簡易電力量計 大型LCD表示 電力計 節電 電力チェッカー チェッカー 100V 1500W 消費電力測 イルミネーション</span></a><span class="price">1,440円</span><span class="rev">レビュー17件</span><span class="shop">LuLuone楽天市場店</span></li><li class="card"><a href="https://hb.afl.rakuten.co.jp/hgc/g00uw8zn.wqniy8b6.g00uw8zn.wqniz417/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fluluone%2F801-kzm-timer-50e-bk%2F&amp;m=http%3A%2F%2Fm.rakuten.co.jp%2Fluluone%2Fi%2F10003431%2F&amp;rafcid=wsc_i_is_fff4a945-6595-4261-8585-960029df993d" rel="nofollow sponsored noopener" target="_blank"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/luluone/cabinet/13530654/kzm634ce6368e59dd2e.jpg?_ex=128x128" alt="" loading="lazy" width="128" height="128"><span class="pname">エコキーパー エコチェッカー コンセント ボタン 簡易電力量計 大型LCD表示 電力計 節電 電力チェッカー チェッカー 100V 1500W 消費電力 電 イルミネーション</span></a><span class="price">1,480円</span><span class="rev">レビュー4件</span><span class="shop">LuLuone楽天市場店</span></li></ul>
+  <p class="note">楽天市場でレビュー件数の多い商品の中から選んで表示しています。商品名は各店舗が登録したものをそのままにしています。価格・在庫は変動するため、最新の情報は各商品ページでご確認ください。</p>
+
+  <h2>ほかのページ</h2>
+  <ul class="links"><li><a href="/kion/">都道府県別の気温</a></li><li><a href="/uryo/">都道府県別の雨量</a></li><li><a href="/fusoku/">都道府県別の風速</a></li><li><a href="/shitsudo/">都道府県別の湿度</a></li><li><a href="/danbou/">暖房はいつから？いつまで？</a></li><li><a href="/koromogae/">衣替えの時期はいつ？</a></li><li><a href="/touyu/">灯油の値段（18リットル）</a></li><li><a href="/denkidai/">電気代の平均（1か月・人数別と都道府県別）</a></li><li><a href="/oroshine/">電気の卸値（エリア別・今日と明日）</a></li><li><a href="/yomimono/touyu-yasui-jiki/">灯油は何月が安い？</a></li><li><a href="/yomimono/samui-ken-ranking/">日本で一番寒い県は？寒い県ランキング</a></li><li><a href="/yomimono/ichiban-samui-hi/">一年で一番寒い日はいつ？</a></li><li><a href="/yomimono/propane-heikin/">プロパンガスの料金は平均いくら？</a></li><li><a href="/yomimono/propane-toshigas-hikaku/">プロパンガスと都市ガスはどっちが高い？</a></li><li><a href="/yomimono/hitorigurashi-denkidai/">一人暮らしの電気代は月いくら？</a></li><li><a href="/yomimono/kounetsuhi-heikin/">光熱費の平均は月いくら？</a></li><li><a href="/yomimono/denkidai-takai-tsuki/">電気代は何月が一番高い？</a></li><li><a href="/yomimono/hikkoshi-denki/">引っ越しの電気の契約はいつまでに？</a></li><li><a href="/yomimono/danbou-kigu-denkidai/">暖房器具の電気代を比較</a></li><li><a href="/yomimono/touyu-eakon-dotchi/">灯油とエアコンの暖房はどっちが安い？</a></li><li><a href="/yomimono/suidoudai-takai-ken/">水道代が高い県はどこ？</a></li></ul>
+
+  <h2>このページの位置づけ</h2>
+  <p class="note">当サイトは商品を紹介することを目的としています。気象情報や防災情報を提供するものではなく、健康や安全に関する判断の根拠として使えるものではありません。気象に関する情報や警戒の呼びかけは、下記の公式発表をご確認ください。</p>
+
+  <h2>公式情報</h2>
+  <ul class="links">
+    <li><a href="https://www.jma.go.jp/jma/index.html" rel="noopener">気象庁</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/warning/" rel="noopener">気象庁 警報・注意報</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/map.html" rel="noopener">気象庁 天気予報</a></li>
+    <li><a href="https://www.wbgt.env.go.jp/" rel="noopener">環境省 熱中症予防情報サイト</a></li>
+    <li><a href="https://www.bousai.go.jp/" rel="noopener">内閣府 防災情報のページ</a></li>
+  </ul>
+  <p class="note">お住まいの自治体が出す情報もあわせてご確認ください。</p>
+
+  <footer>
+    当サイトは楽天アフィリエイトを利用した商品紹介を行っています。<br>
+    季節かご / kisetsukago.com
+  </footer>
+
+</div>
+</body>
+</html>

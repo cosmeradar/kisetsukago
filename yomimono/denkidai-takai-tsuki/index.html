@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-C46GBVZFLL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-C46GBVZFLL');
+</script>
+<script src="/assets/track.js" defer></script>
+<title>電気代は何月が一番高い？月ごとの平均を人数別に比較｜総務省の家計調査の3年分｜季節かご</title>
+<meta name="description" content="電気代の支払いがいちばん高いのは2月（15,275円）、いちばん安いのは6月（10,073円）。2人以上の世帯の3年分の平均を、1月から12月まで人数別に並べました（総務省の家計調査）。">
+<link rel="canonical" href="https://kisetsukago.com/yomimono/denkidai-takai-tsuki/">
+<style>
+  :root{
+    --paper:#FBFAF6; --ink:#1C2A33; --ink-soft:#5A6670;
+    --ai:#2F4E7C; --koke:#6B7F5B; --hi:#B4472B; --cold:#3C6E8F; --rule:#E2DFD5;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","MS PMincho",serif;
+    --gothic:"Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic",Meiryo,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:var(--gothic);font-size:16px;line-height:1.9}
+  a{color:var(--ai);text-underline-offset:.2em}
+  a:focus-visible{outline:2px solid var(--ai);outline-offset:3px}
+  h2{font-size:.75rem;letter-spacing:.2em;color:var(--ink-soft);font-weight:600;
+     margin:0 0 1rem;padding-top:2.25rem;border-top:1px solid var(--rule)}
+  .note{font-size:.875rem;color:var(--ink-soft)}
+  ul.links{list-style:none;margin:0;padding:0;font-size:.9375rem}
+  ul.links li{margin-bottom:.35rem}
+  footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--rule);
+         font-size:.8125rem;color:var(--ink-soft)}
+  .mapwrap{overflow-x:auto;margin:0 0 .85rem;padding-bottom:.2rem}
+  .tablewrap{overflow-x:auto;margin:0 0 1rem}
+  .tablewrap table.cols{margin-bottom:.4rem}
+  .tablewrap table.cols th[scope=row]{white-space:nowrap}
+  svg.jmap{display:block;width:100%;height:auto}
+  svg.jmap:not(.mini){min-width:30rem}
+  svg.jmap text{text-anchor:middle;font-family:var(--gothic);fill:var(--ink)}
+  svg.jmap .mn{font-size:11px}
+  svg.jmap .mv{font-size:13px;font-variant-numeric:tabular-nums}
+  svg.jmap a{cursor:pointer}
+  svg.jmap a:hover rect{stroke:var(--ink);stroke-width:1.5}
+  .mapkey{display:flex;align-items:center;gap:.5rem;margin:0 0 .85rem;
+          font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  svg.jkey{height:10px;width:11rem;flex:0 0 auto}
+
+  .wrap{max-width:44rem;margin:0 auto;padding:3rem 1.5rem}
+  .home{font-size:.8125rem;color:var(--ink-soft);margin:0 0 2rem}
+  h1{font-family:var(--mincho);font-size:2rem;font-weight:400;
+     letter-spacing:.1em;margin:0 0 .4rem}
+  .stamp{font-size:.75rem;letter-spacing:.16em;color:var(--ink-soft);margin:0 0 2.5rem}
+  .lede{font-family:var(--mincho);font-size:1.0625rem;margin:0 0 2.5rem}
+  table{width:100%;border-collapse:collapse;font-size:.9375rem}
+  th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--rule);
+        vertical-align:baseline}
+  th[scope=row]{font-weight:400;width:38%}
+  td.t{width:34%;font-variant-numeric:tabular-nums}
+  td.s{color:var(--ink-soft);font-size:.875rem}
+  tbody tr:target{background:#F1ECE0}
+  .tag{font-size:.75rem;letter-spacing:.06em;margin-left:.3rem}
+  .tag.hot{color:var(--hi)}
+  .tag.cold{color:var(--cold)}
+  table.cols th[scope=row]{width:auto}
+  table.cols th[scope=col]{font-size:.8125rem;font-weight:600;white-space:nowrap}
+  table.cols td{font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.cols caption{caption-side:top;text-align:left;font-size:.8125rem;
+                     color:var(--ink-soft);padding:0 0 .5rem}
+  svg.chart{display:block;width:100%;height:auto;min-width:30rem}
+  svg.chart .grid{stroke:var(--rule);stroke-width:1}
+  svg.chart .ax{font-size:11px;fill:var(--ink-soft);font-family:var(--gothic)}
+  svg.chart .line{fill:none;stroke:var(--hi);stroke-width:2}
+  .sub{display:block;font-size:.75rem;color:var(--ink-soft);line-height:1.5}
+  h3.kw{font-size:.875rem;font-weight:600;margin:0 0 .75rem}
+  h3.kw::before{content:"／ ";color:var(--koke)}
+  ul.grid{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:1.5rem 1rem;
+          grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
+  .card a{display:block;text-decoration:none;color:var(--ink)}
+  .card img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+            background:#fff;border:1px solid var(--rule)}
+  .pname{display:-webkit-box;font-size:.8125rem;line-height:1.6;margin-top:.5rem;
+         -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .price{display:block;font-size:.875rem;margin-top:.25rem}
+  .rev,.shop{display:block;font-size:.75rem;color:var(--ink-soft)}
+  @media (max-width:30rem){.wrap{padding:2.25rem 1rem} h1{font-size:1.625rem}
+    table.cols{font-size:.875rem} table.cols th,table.cols td{padding:.4rem .3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="home"><a href="/">季節かご</a></p>
+
+  <h1>電気代は何月が一番高い？</h1>
+  <p class="stamp">総務省 家計調査／2023年11月〜2026年10月の3年分／公開 2026年12月22日</p>
+
+  <p class="lede">電気代の支払いがいちばん高いのは2月です。2人以上の世帯の3年分（2023年11月〜2026年10月）を月ごとに平均すると、2月が15,275円、次が3月の15,109円、その次が1月の13,886円でした。いちばん安いのは6月の10,073円で、2月とは5,202円の差があります。7〜10月で最も高い9月は13,181円で、冬のほうが高くなっています。総務省の家計調査をもとにした当サイトの計算で、使った月ではなく支払った月の金額です。</p>
+
+  <h2>月ごとの電気代の平均（3年分）</h2>
+  <div class="tablewrap">
+  <table class="cols">
+    <caption><span style="display:block;max-width:min(100%,calc(100vw - 48px))">2人以上の世帯が支払った電気代の、同じ月どうしの3年平均。平均との差は、3年全体の平均12,362円との差（当サイトの計算）</span></caption>
+    <thead><tr><th scope="col">支払った月</th><th scope="col">高い順</th><th scope="col">全体</th><th scope="col">平均との差</th><th scope="col">2人</th><th scope="col">3人</th><th scope="col">4人</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1月</th><td>3位</td><td>13,886円</td><td>+1,524円</td><td>12,556円</td><td>14,484円</td><td>14,869円</td></tr><tr><th scope="row">2月</th><td>1位</td><td>15,275円</td><td>+2,913円</td><td>14,063円</td><td>16,099円</td><td>15,942円</td></tr><tr><th scope="row">3月</th><td>2位</td><td>15,109円</td><td>+2,747円</td><td>13,864円</td><td>16,025円</td><td>15,785円</td></tr><tr><th scope="row">4月</th><td>4位</td><td>13,481円</td><td>+1,119円</td><td>12,451円</td><td>14,171円</td><td>14,156円</td></tr><tr><th scope="row">5月</th><td>8位</td><td>11,415円</td><td>-947円</td><td>10,545円</td><td>11,826円</td><td>12,221円</td></tr><tr><th scope="row">6月</th><td>12位</td><td>10,073円</td><td>-2,289円</td><td>9,278円</td><td>10,545円</td><td>10,660円</td></tr><tr><th scope="row">7月</th><td>11位</td><td>10,131円</td><td>-2,231円</td><td>9,316円</td><td>10,603円</td><td>10,778円</td></tr><tr><th scope="row">8月</th><td>7位</td><td>12,052円</td><td>-310円</td><td>10,957円</td><td>12,651円</td><td>13,077円</td></tr><tr><th scope="row">9月</th><td>5位</td><td>13,181円</td><td>+819円</td><td>11,782円</td><td>13,968円</td><td>14,599円</td></tr><tr><th scope="row">10月</th><td>6位</td><td>12,378円</td><td>+16円</td><td>11,203円</td><td>13,362円</td><td>13,174円</td></tr><tr><th scope="row">11月</th><td>10位</td><td>10,420円</td><td>-1,942円</td><td>9,293円</td><td>11,098円</td><td>11,283円</td></tr><tr><th scope="row">12月</th><td>9位</td><td>10,945円</td><td>-1,417円</td><td>10,014円</td><td>11,325円</td><td>11,833円</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>3年間の動き</h2>
+  <div class="mapwrap"><svg class="chart" viewBox="0 0 640 240" role="img" aria-label="2人以上の世帯が支払った電気代の推移（2023年11月〜2026年10月）"><title>2人以上の世帯が支払った電気代の推移（2023年11月〜2026年10月）</title><line x1="52" y1="210.0" x2="628" y2="210.0" class="grid"/><text x="46" y="214.0" class="ax" text-anchor="end">8,000</text><line x1="52" y1="170.8" x2="628" y2="170.8" class="grid"/><text x="46" y="174.8" class="ax" text-anchor="end">10,000</text><line x1="52" y1="131.6" x2="628" y2="131.6" class="grid"/><text x="46" y="135.6" class="ax" text-anchor="end">12,000</text><line x1="52" y1="92.4" x2="628" y2="92.4" class="grid"/><text x="46" y="96.4" class="ax" text-anchor="end">14,000</text><line x1="52" y1="53.2" x2="628" y2="53.2" class="grid"/><text x="46" y="57.2" class="ax" text-anchor="end">16,000</text><line x1="52" y1="14.0" x2="628" y2="14.0" class="grid"/><text x="46" y="18.0" class="ax" text-anchor="end">18,000</text><text x="84.9" y="230" class="ax" text-anchor="middle">2024年1月</text><text x="282.4" y="230" class="ax" text-anchor="middle">2025年1月</text><text x="479.9" y="230" class="ax" text-anchor="middle">2026年1月</text><polyline points="52.0,180.0 68.5,171.1 84.9,124.2 101.4,99.5 117.8,96.7 134.3,115.9 150.7,150.9 167.2,179.4 183.7,172.8 200.1,127.2 216.6,95.7 233.0,111.5 249.5,159.2 265.9,144.3 282.4,74.7 298.9,42.4 315.3,42.2 331.8,76.6 348.2,127.3 364.7,156.9 381.1,153.0 397.6,120.0 414.1,95.8 430.5,113.7 447.0,148.5 463.4,141.5 479.9,85.0 496.3,60.4 512.8,73.0 529.3,115.1 545.7,151.0 562.2,171.8 578.6,178.8 595.1,144.6 611.5,133.8 628.0,147.4" class="line"/></svg></div>
+  <p class="note">国の電気代の補助があった月や、料金の改定があった月も、そのままの支払額で入っています。</p>
+
+  <h2>使った月と支払った月は、ずれます</h2>
+  <p>家計調査は、支払った日（口座振替の場合は振替日）の月で集計しています。総務省は、8月の電気の使用量が多くても、その結果は支払月の9月分に表れると説明しています（「<a href="https://www.stat.go.jp/data/kakei/2025np/pdf/gaiyou.pdf" rel="noopener">家計調査の概要</a>」）。2月の支払いが高いのは、その前の寒い時期に使った分が入っているためと考えられます。</p>
+
+  <h2>一人暮らしの電気代が高い時期</h2>
+  <table class="cols">
+    <caption><span style="display:block;max-width:min(100%,calc(100vw - 48px))">一人暮らしが支払った電気代（1か月あたり・同じ時期どうしの3年平均・当サイトの計算）</span></caption>
+    <thead><tr><th scope="col">時期</th><th scope="col">1か月あたり</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1〜3月</th><td>8,362円</td></tr><tr><th scope="row">4〜6月</th><td>6,349円</td></tr><tr><th scope="row">7〜9月</th><td>6,745円</td></tr><tr><th scope="row">10〜12月</th><td>6,298円</td></tr>
+    </tbody>
+  </table>
+  <p class="note">一人暮らしの調査の結果は、3か月ごとにまとめて公表されます。出典：総務省統計局「家計調査（家計収支編）」二人以上の世帯 第1-1表・第3-1表、単身世帯 第1表（<a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200561&amp;tstat=000000330001" rel="noopener">政府統計の総合窓口 e-Stat</a>）を加工して作成。平均は当サイトの計算です。</p>
+
+  <h2>あわせて見られるページ</h2>
+  <ul class="links"><li><a href="/denkidai/">電気代の平均（1か月・人数別と都道府県別）</a>（直近1年の人数別・都道府県別）</li><li><a href="/yomimono/danbou-kigu-denkidai/">暖房器具の電気代を比較</a>（冬の電気代の中身）</li><li><a href="/danbou/">暖房はいつから？いつまで？</a>（暖房を使い始める時期の目安）</li></ul>
+
+  <h2>ほかのページ</h2>
+  <ul class="links"><li><a href="/kion/">都道府県別の気温</a></li><li><a href="/uryo/">都道府県別の雨量</a></li><li><a href="/fusoku/">都道府県別の風速</a></li><li><a href="/shitsudo/">都道府県別の湿度</a></li><li><a href="/danbou/">暖房はいつから？いつまで？</a></li><li><a href="/koromogae/">衣替えの時期はいつ？</a></li><li><a href="/touyu/">灯油の値段（18リットル）</a></li><li><a href="/denkidai/">電気代の平均（1か月・人数別と都道府県別）</a></li><li><a href="/oroshine/">電気の卸値（エリア別・今日と明日）</a></li><li><a href="/yomimono/touyu-yasui-jiki/">灯油は何月が安い？</a></li><li><a href="/yomimono/samui-ken-ranking/">日本で一番寒い県は？寒い県ランキング</a></li><li><a href="/yomimono/ichiban-samui-hi/">一年で一番寒い日はいつ？</a></li><li><a href="/yomimono/propane-heikin/">プロパンガスの料金は平均いくら？</a></li><li><a href="/yomimono/propane-toshigas-hikaku/">プロパンガスと都市ガスはどっちが高い？</a></li><li><a href="/yomimono/hitorigurashi-denkidai/">一人暮らしの電気代は月いくら？</a></li><li><a href="/yomimono/denkidai-1kwh/">電気代の1kWhは何円？</a></li><li><a href="/yomimono/kounetsuhi-heikin/">光熱費の平均は月いくら？</a></li><li><a href="/yomimono/hikkoshi-denki/">引っ越しの電気の契約はいつまでに？</a></li><li><a href="/yomimono/danbou-kigu-denkidai/">暖房器具の電気代を比較</a></li><li><a href="/yomimono/touyu-eakon-dotchi/">灯油とエアコンの暖房はどっちが安い？</a></li><li><a href="/yomimono/suidoudai-takai-ken/">水道代が高い県はどこ？</a></li></ul>
+
+  <h2>このページの位置づけ</h2>
+  <p class="note">当サイトは商品を紹介することを目的としています。気象情報や防災情報を提供するものではなく、健康や安全に関する判断の根拠として使えるものではありません。気象に関する情報や警戒の呼びかけは、下記の公式発表をご確認ください。</p>
+
+  <h2>公式情報</h2>
+  <ul class="links">
+    <li><a href="https://www.jma.go.jp/jma/index.html" rel="noopener">気象庁</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/warning/" rel="noopener">気象庁 警報・注意報</a></li>
+    <li><a href="https://www.jma.go.jp/bosai/map.html" rel="noopener">気象庁 天気予報</a></li>
+    <li><a href="https://www.wbgt.env.go.jp/" rel="noopener">環境省 熱中症予防情報サイト</a></li>
+    <li><a href="https://www.bousai.go.jp/" rel="noopener">内閣府 防災情報のページ</a></li>
+  </ul>
+  <p class="note">お住まいの自治体が出す情報もあわせてご確認ください。</p>
+
+  <footer>
+    当サイトは楽天アフィリエイトを利用した商品紹介を行っています。<br>
+    季節かご / kisetsukago.com
+  </footer>
+
+</div>
+</body>
+</html>
